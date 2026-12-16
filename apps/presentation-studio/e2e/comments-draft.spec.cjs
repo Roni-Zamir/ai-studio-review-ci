@@ -1,0 +1,3 @@
+const {test,expect}=require('@playwright/test');
+const { openCanvasComments } = require('./visible-comments-route.cjs');
+test('real editor draft survives checkbox',async({page})=>{await page.goto('/');await page.waitForFunction(()=>document.querySelector('#projectsBtn').textContent.includes('(1)'));await openCanvasComments(page);await page.locator('#commentInput').fill('Unsent editor draft');await page.locator('#commentShowResolved').check();await expect(page.locator('#commentInput')).toHaveValue('Unsent editor draft');});
