@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Host-only validation for files written by the untrusted test container."""
-import csv, hashlib, json, os, stat, sys
+import csv, hashlib, json, math, os, stat, sys
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -141,7 +141,10 @@ def render(data, *, require_complete=False):
         elif typ=='error': keys(r,'event')
         elif typ=='finish':
             keys(r,'event','status','duration_ms'); need(j==len(rec)-1 and type(r['status']) is str and r['status'] in FINISH)
-            integer(r['duration_ms'],0,2400000); finish=r['status']
+            # Playwright FullResult.duration is a finite number, not necessarily an integer.
+            duration=r['duration_ms']
+            need(type(duration) in (int,float) and 0<=duration<=2400000 and math.isfinite(duration))
+            finish=r['status']
         else:need(False)
     all_passed=all(any(ends.get((i,k),(None,))[0]=='passed' for k in (0,1)) for i in expected)
     if finish=='passed':need(all_passed)
