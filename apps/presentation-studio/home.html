@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0d1426" />
+<meta name="referrer" content="no-referrer" />
+<title>AI Studio</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/home.css" />
+<script src="/home-model.js" defer></script>
+<script src="/home.js" defer></script>
+</head>
+<body>
+<div class="follow" id="follow" aria-hidden="true"></div>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#main" id="skip">Skip</a>
+<header class="hdr" id="hdr">
+  <button class="icon-btn" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="/home" id="brand"><i class="logo">✦</i><b>AI Studio</b></a>
+  <nav class="hdr-nav" id="hdrNav" aria-label="Main">
+    <button class="nav-btn" data-go="home" id="nHome"></button>
+    <button class="nav-btn" data-go="gallery" id="nGallery"></button>
+    <button class="nav-btn primary" data-go="tools" id="nBrowse"></button>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="he" id="lHe">עברית</button><button data-lang="en" id="lEn">EN</button></div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" inert>
+  <div class="drawer-top"><b id="dTitle"></b><button class="icon-btn" id="dClose" aria-label="Close">✕</button></div>
+  <button class="d-item" data-go="home" id="dHome"></button>
+  <button class="d-item" data-go="gallery" id="dGallery"></button>
+  <button class="d-item" data-go="tools" id="dTools"></button>
+  <p class="d-note" id="dNote"></p>
+</aside>
+<div class="banner" id="banner"></div>
+<main id="main" tabindex="-1">
+  <section class="view" id="vInvite" hidden>
+    <div class="card center">
+      <div class="seal" aria-hidden="true"><i>✦</i></div>
+      <h1 id="iTitle"></h1><p id="iText" class="lead"></p>
+      <div class="chip" id="iCode"></div>
+      <div class="status" id="iStatus" role="status" aria-live="polite"></div>
+      <button class="btn big" id="iGo" hidden></button>
+      <p class="mock" id="iMock"></p>
+    </div>
+  </section>
+  <section class="view" id="vSignin" hidden>
+    <form class="card center" id="sForm" novalidate>
+      <h1 id="sTitle"></h1>
+      <div id="sStep1">
+        <label class="field"><span id="sUserL"></span><input id="sUser" autocomplete="off" /></label>
+        <label class="field"><span id="sPassL"></span><input id="sPass" type="password" autocomplete="off" /></label>
+        <label class="check"><input type="checkbox" id="sCap" /><span class="box"></span><span id="sCapL"></span></label>
+      </div>
+      <div id="sStep2" hidden>
+        <p class="lead" id="tText"></p>
+        <input class="otp" id="tCode" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Code" />
+      </div>
+      <div class="err" id="sErr" role="alert"></div>
+      <button class="btn big" type="submit" id="sBtn"></button>
+      <p class="mock" id="sMock"></p>
+    </form>
+  </section>
+  <section class="view" id="vOnb" hidden>
+    <div class="card center">
+      <h1 id="oTitle"></h1>
+      <ol class="steps" id="oSteps"><li><i></i><span id="o1"></span></li><li><i></i><span id="o2"></span></li><li><i></i><span id="o3"></span></li></ol>
+      <div class="bar"><div id="oBar"></div></div>
+      <button class="btn big" id="oEnter" hidden></button>
+      <button class="link" id="oSkip"></button>
+    </div>
+  </section>
+  <section class="view" id="vHome" hidden>
+    <div class="hero"><div class="hero-in">
+      <h1 id="hTitle"></h1><p class="lead rv" id="hText"></p>
+      <button class="btn big rv" id="hStart" data-go="tools"></button></div>
+    <div class="hero-art" aria-hidden="true"><div class="sl s3"><i></i><i></i><i></i><i></i></div><div class="sl s2"><i></i><i></i><i></i><i></i></div><div class="sl s1"><i></i><i></i><i></i><i></i></div></div></div>
+    <section class="sec rv" id="secTools"><h2 id="tTitle"></h2><p class="note" id="tNote"></p><div class="grid" id="tGrid"></div></section>
+    <section class="sec rv" id="secGallery"><h2 id="gTitle"></h2><p class="note" id="gNote"></p>
+      <div class="filters"><div class="fg"><span id="fTypeL"></span><div class="pills" id="fType"></div></div><div class="fg"><span id="fPlatL"></span><div class="pills" id="fPlat"></div></div></div>
+      <div class="gal" id="gGrid"></div><p class="note" id="gEmpty" hidden></p></section>
+  </section>
+</main>
+</body>
+</html>

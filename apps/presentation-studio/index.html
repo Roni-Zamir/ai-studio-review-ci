@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1426" />
+  <title>AI Studio — Presentation Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./comments-panel.css" />
+  <script src="./theme.js"></script>
+  <script src="./project-store.js" defer></script>
+  <script src="./library-archive.js" defer></script>
+  <script src="./richtext.js" defer></script>
+  <script src="./layout-guides.js" defer></script>
+  <script src="./selection-geometry.js" defer></script>
+  <script src="./quality-audit.js" defer></script>
+  <script src="./quality-repair.js" defer></script>
+  <script src="./guided-start.js" defer></script>
+  <script src="./cloud-client.js" defer></script>
+  <script src="./cloud-journal.js" defer></script>
+  <script src="./vendor/pptxgenjs/pptxgen.bundle.js" defer></script>
+  <script src="./pptx-export.js" defer></script>
+  <script src="./motion-morph.js" defer></script>
+  <script src="./present-enter.js" defer></script>
+  <script src="./present-spotlight.js" defer></script>
+  <script src="./present.js" defer></script>
+  <script src="./presenter-console.js" defer></script>
+  <script src="./outline-model.js" defer></script>
+  <script src="./outline-dialog.js" defer></script>
+  <script src="./data-bars-model.js" defer></script>
+  <script src="./data-bars-dialog.js" defer></script>
+  <script src="./column-chart-model.js" defer></script>
+  <script src="./stacked-chart-model.js" defer></script>
+  <script src="./grid-edit-model.js" defer></script>
+  <script src="./column-chart-dialog.js" defer></script>
+  <script src="./pie-chart-model.js" defer></script>
+  <script src="./pie-chart-dialog.js" defer></script>
+ <script src="./brand-kit-model.js" defer></script>
+ <script src="./logo-stamp-model.js" defer></script>
+ <script src="./logo-stamp-dialog.js" defer></script>
+ <script src="./slide-numbers-model.js" defer></script>
+ <script src="./ai-assist-model.js" defer></script>
+ <script src="./ai-assist-dialog.js" defer></script>
+ <script src="./faq-model.js" defer></script>
+ <script src="./faq-dialog.js" defer></script>
+ <script src="./slide-numbers-dialog.js" defer></script>
+  <script src="./comments-model.js" defer></script>
+  <script src="./document-model.js" defer></script>
+  <script src="./comments-ops.js" defer></script>
+  <script src="./comments-panel.js" defer></script>
+  <script src="./pptx-import-view.js" defer></script>
+  <script src="./pptx-import-map.js" defer></script>
+  <script src="./pptx-import-host.js" defer></script>
+  <script src="./html-export.js" defer></script>
+  <script src="./pdf-import.js" defer></script>
+  <script src="./vendor/lucide/icon-library.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<div class="app is-held" id="app">
+  <section class="held-panel" id="heldPanel" role="region" aria-labelledby="heldTitle"><h1 id="heldTitle">Opening the project library</h1><p id="heldMessage">Checking the library saved in this browser. The editor appears once it opens.</p></section>
+  <header class="topbar" inert>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><span>✦</span></div>
+      <div class="brand-name"><strong>AI Studio</strong><small>Presentation Studio <span class="beta">BETA</span></small></div>
+      <span class="sep"></span>
+      <span class="workspace-label" id="workspaceLabel">סביבת יצירה פרטית</span>
+    </div>
+    <div class="top-actions">
+      <span class="offline-state"><span class="green-dot"></span> Local-first · 0 AI credits</span>
+      <button class="btn-ghost" id="langBtn" title="Switch language" aria-label="Switch language">EN</button>
+      <form id="gateLogoutForm" method="post" action="/gate/logout" hidden>
+        <button class="btn-ghost" id="gateLogoutBtn" type="submit" data-i18n="gateLogout">יציאה</button>
+      </form>
+      <span class="sep"></span>
+      <button class="btn-icon" id="undoBtn" title="ביטול פעולה" aria-label="ביטול פעולה">↶</button>
+      <button class="btn-icon" id="redoBtn" title="ביצוע מחדש" aria-label="ביצוע מחדש">↷</button>
+      <button class="btn-ghost" id="projectsBtn" type="button" data-i18n="projects" aria-haspopup="dialog">ספריית מצגות</button>
+      <button class="btn-ghost" id="guideBtn" data-i18n="guide">מדריך התחלה</button>
+      <button class="btn-ghost" id="cloudBtn" type="button" hidden aria-haspopup="dialog">ענן (ניסיוני)</button>
+      <button class="btn-ghost" id="newDeckBtn" data-i18n="newDeck">＋ מצגת חדשה</button>
+      <button class="btn-ghost" id="importBtn" title="פתיחת קובץ גיבוי (JSON) או ייבוא PDF מהמחשב. נפתח כפרויקט נפרד">↥ <span data-i18n="open">פתיחת גיבוי</span></button>
+      <button class="btn-ghost" id="saveBtn" title="הורדת קובץ גיבוי (JSON) למחשב. השמירה האוטומטית היא בדפדפן זה בלבד">↓ <span data-i18n="save">שמירת גיבוי</span></button>
+      <button class="btn-primary" id="exportBtn"><span aria-hidden="true">▣</span> <span data-i18n="export">ייצוא PPTX</span></button>
+      <input type="file" id="importFile" accept=".json,application/json,.pdf,application/pdf" hidden />
+      <input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp" hidden />
+    </div>
+  </header>
+
+  <div class="workspace" inert>
+    <p class="slide-scroll-cue"><span aria-hidden="true">↔</span> <span data-i18n="slideScrollCue">גללו לשקופיות נוספות</span></p>
+    <aside class="slides-panel" aria-label="Slide navigator">
+      <div class="pane-title">
+        <div><span class="eyebrow" data-i18n="workspace">WORKSPACE</span><h2><span data-i18n="slides">שקופיות</span> <span id="slideCount" class="count">5</span></h2></div>
+        <button class="square-add" id="addSlideMini" title="הוסף שקופית" aria-label="הוסף שקופית">+</button>
+      </div>
+      <div id="slideBulk" class="slide-bulk" role="group" aria-label="Selected slides" hidden><span id="slideBulkCount" aria-live="polite"></span><div class="slide-bulk-actions"><button type="button" id="slideBulkDup"></button><button type="button" id="slideBulkDel"></button><button type="button" id="slideBulkClear"></button></div></div>
+      <div id="slideList" class="slide-list" role="group" aria-label="רשימת שקופיות"></div>
+      <button class="add-slide" id="addSlideBtn"><span>＋</span> <span data-i18n="newSlide">הוסף שקופית</span></button>
+      <button class="add-slide layout-btn" id="layoutBtn" type="button" aria-haspopup="dialog" data-i18n="layoutBtn">פריסות שקופית</button>
+      <div class="slides-bottom">
+        <div class="hint-icon">✧</div>
+        <strong data-i18n="hintTitle">רעיון → מצגת</strong>
+        <p data-i18n="hintText">אפשר לייבא כאן JSON שנוצר באמצעות Presentation Director או GPT.</p>
+        <button id="showPromptBtn" class="link-button" data-i18n="getPrompt">העתק פרומפט ל־GPT ←</button>
+      </div>
+    </aside>
+
+    <main class="work-main">
+      <div class="canvas-toolbar">
+        <div class="toolbar-leading">
+          <div class="breadcrumb"><span>AI Studio</span><b>/</b><input id="deckTitle" maxlength="90" aria-label="שם המצגת" value="אבטחת ענן · מסע קצר" /></div>
+          <div class="autosave" id="saveChip" role="status" aria-live="polite"><span class="green-dot" id="saveChipDot" aria-hidden="true"></span><span id="saveChipText"></span></div>
+        </div>
+        <div class="toolbar-secondary" id="toolbarSecondary" role="group" aria-label="Present and export"></div>
+        <div class="toolbar-tools" aria-label="Add elements">
+          <button class="tool-btn" id="addTextBtn" title="הוסף טקסט"><span class="tool-symbol">T</span> <span data-i18n="text">טקסט</span></button>
+          <button class="tool-btn" id="addShapeBtn" title="הוסף צורה"><span class="tool-symbol">▢</span> <span data-i18n="shape">צורה</span></button>
+          <button class="tool-btn" id="addImageBtn" title="הוסף תמונה"><span class="tool-symbol">▧</span> <span data-i18n="image">תמונה</span></button>
+          <button class="tool-btn" id="addIconBtn" type="button" aria-haspopup="dialog" aria-label="סמלים" title="הוספת סמל מספריית הסמלים"><span class="tool-symbol">★</span></button>
+          <button class="tool-btn" id="addGridBtn" title="הוסף רשת תאים (תאים נפרדים, לא טבלה אמיתית)" aria-label="רשת תאים" type="button"><span class="tool-symbol">▦</span></button>
+          <span class="v-divider"></span>
+          <button class="tool-btn" id="duplicateBtn" title="שכפל אלמנט"><span class="tool-symbol">▣</span> <span data-i18n="duplicate">שכפל</span></button>
+          <button class="tool-btn" id="deleteBtn" title="מחק אלמנט"><span class="tool-symbol">⌫</span> <span data-i18n="delete">מחק</span></button>
+          <span class="v-divider"></span>
+          <button class="tool-btn quality-action" id="qualityBtn" type="button" data-i18n="quality" aria-haspopup="dialog">בדיקת איכות</button>
+          <button class="tool-btn" id="presentBtn" type="button" data-i18n="present" aria-haspopup="dialog">הצג</button>
+          <button class="tool-btn" id="masterBtn" type="button" data-i18n="masterMode" aria-pressed="false" aria-label="עריכת מאסטר" title="עריכת אובייקטי מאסטר משותפים לכל השקופיות">מאסטר</button>
+        </div>
+      </div>
+
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage-inner">
+          <div class="stage-topline"><span class="pulse-icon">◈</span> <span data-i18n="editing">EDITOR CANVAS</span><span class="stage-notice" data-i18n="tips">לחץ לבחירה · גרור להזזה · לחיצה כפולה לעריכת טקסט</span></div>
+          <div id="slideFrame" class="slide-frame" role="region" aria-label="שקופית לעריכה">
+            <div class="slide-scale" id="slideScale"><div id="slideCanvas" class="slide-canvas" role="listbox" aria-multiselectable="true" aria-label="אלמנטים בשקופית"></div></div>
+          </div>
+          <div class="stage-bottom">
+            <div class="stage-nav"><button id="prevSlide" aria-label="Previous slide">‹</button><span id="slidePosition">1 / 5</span><button id="nextSlide" aria-label="Next slide">›</button></div>
+            <span data-i18n="canvasGuide">16:9 · 1280 × 720 · כל האלמנטים ניתנים לעריכה</span>
+            <div class="zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button><button class="fit-btn" id="fitZoom" data-i18n="fit">התאם</button><button class="fit-btn" id="rulerBtn" type="button" aria-pressed="false">סרגלים</button></div><button class="fit-btn narrow-only" id="jumpProps" type="button" data-i18n="jumpProps">Properties ↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-strip"><span class="dot-muted"></span><span data-i18n="localNote">העריכה והשמירה מתבצעות בדפדפן שלך. אין קריאות AI או העלאות לענן.</span><span class="strip-right">AI STUDIO · v1 preview</span></div>
+    </main>
+
+    <aside class="inspector" aria-label="Properties inspector">
+      <div class="inspector-heading"><div><span class="eyebrow" data-i18n="design">DESIGN</span><h2 data-i18n="properties">מאפיינים</h2></div><span class="inspector-symbol">⚙</span></div>
+      <button class="fit-btn narrow-only" id="jumpSlide" type="button" data-i18n="jumpSlide">↑ Back to slide</button>
+      <div class="inspector-tabs"><button class="active" data-i18n="element">אלמנט</button><button id="slideSettingsBtn" data-i18n="slide">שקופית</button><button id="commentsTabBtn" type="button">הערות</button></div>
+      <div id="properties" class="properties"></div>
+      <div class="inspector-footer"><div class="sparkle-small">✦</div><div><b data-i18n="freeEdits">יצירה בלי מגבלות</b><p data-i18n="noToken">כל עריכה, שמירה וייצוא פועלים מקומית — ללא טוקנים.</p></div></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="a11yStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+</div>
+</body>
+</html>

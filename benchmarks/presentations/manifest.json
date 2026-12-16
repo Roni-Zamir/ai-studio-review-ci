@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "2026-11-03",
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "status": "first-pass-synthetic-benchmarks-not-human-approved",
+  "rights": "All content and designs are original; no external images or fonts or user data.",
+  "sources": {
+    "aws": {
+      "type": "official",
+      "url": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+      "claim": "AWS and customers share security obligations; customer scope depends on selected service."
+    },
+    "google": {
+      "type": "official",
+      "url": "https://cloud.google.com/learn/paas-vs-iaas-vs-saas",
+      "claim": "IaaS, PaaS, SaaS offer different levels of managed abstraction."
+    },
+    "w3c": {
+      "type": "official",
+      "url": "https://www.w3.org/International/docs/bp-html-bidi/Overview",
+      "claim": "Explicit direction and isolated inline opposite-direction phrases help mixed-script readability."
+    },
+    "rfc8259": {
+      "type": "standard",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "claim": "JSON is a language-independent textual structured data interchange format."
+    },
+    "rfc3339": {
+      "type": "standard",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339",
+      "claim": "A date-time format with full date, time and timezone offset."
+    },
+    "synthetic": {
+      "type": "fictional",
+      "url": null,
+      "claim": "All business figures and Northstar Lab are illustrative; no real performance statistics."
+    },
+    "scenario": {
+      "type": "illustrative",
+      "url": null,
+      "claim": "Teaching example; not a real incident, observed system or production recommendation."
+    },
+    "editorial": {
+      "type": "editorial",
+      "url": null,
+      "claim": "Advice, framing or rhetorical question, not a sourced factual assertion."
+    }
+  },
+  "benchmarks": [
+    {
+      "id": "cloud-security-he",
+      "title": "אבטחת ענן | האחריות נשארת",
+      "locale": "he-IL",
+      "file": "decks/cloud-security-he.aistudio.json",
+      "fictionalData": false,
+      "slides": [
+        {
+          "index": 1,
+          "layout": "cover",
+          "keyMessage": "אבטחת ענן מתחילה בשאלה נכונה",
+          "support": "מי אחראי על מה — ומה אנחנו צריכים לבדוק?",
+          "sourceIds": [
+            "aws"
+          ]
+        },
+        {
+          "index": 2,
+          "layout": "statement",
+          "keyMessage": "הענן לא מבטל אחריות",
+          "support": "הוא משנה מי מפעיל כל שכבה, ומי מגדיר אותה נכון.",
+          "sourceIds": [
+            "aws"
+          ]
+        },
+        {
+          "index": 3,
+          "layout": "three",
+          "keyMessage": "שלושה מודלים, שלוש נקודות החלטה",
+          "support": "השירות משתנה; האחריות אינה נעלמת.",
+          "sourceIds": [
+            "google"
+          ]
+        },
+        {
+          "index": 4,
+          "layout": "split",
+          "keyMessage": "לכל צד יש חלק באבטחה",
+          "support": "כדי להתקדם, מתחילים בגבול האחריות.",
+          "sourceIds": [
+            "aws"
+          ]
+        },
+        {
+          "index": 5,
+          "layout": "process",
+          "keyMessage": "לפני שמעבירים שירות לענן",
+          "support": "ארבע החלטות בסדר פשוט.",
+          "sourceIds": [
+            "aws",
+            "google"
+          ]
+        },
+        {
+          "index": 6,
+          "layout": "metric",
+          "keyMessage": "שלוש שאלות לפני פריסה",
+          "support": "לא מספרי מחקר — שאלות עבודה.",
+          "sourceIds": [
+            "editorial"
+          ]
+        },
+        {
+          "index": 7,
+          "layout": "focus",
+          "keyMessage": "דוגמה: הרשאה רחבה מדי",
+          "support": "תפקיד לדוגמה מקבל גישה למשאבים שלא דרושים לו.",
+          "sourceIds": [
+            "scenario"
+          ]
+        },
+        {
+          "index": 8,
+          "layout": "compare",
+          "keyMessage": "לפני ואחרי: ניהול גישה",
+          "support": "התהליך חשוב לא פחות מהטכנולוגיה.",
+          "sourceIds": [
+            "scenario"
+          ]
+        },
+        {
+          "index": 9,
+          "layout": "quote",
+          "keyMessage": "סיסמה חלשה היא החלטה שלנו",
+          "support": "ספק ענן לא יכול לפצות על כל בחירה לא בטוחה.",
+          "sourceIds": [
+            "editorial",
+            "aws"
+          ]
+        },
+        {
+          "index": 10,
+          "layout": "grid",
+          "keyMessage": "ארבע בדיקות שכדאי להכיר",
+          "support": "בסיס לשיחה מקצועית, לא תחליף לאפיון.",
+          "sourceIds": [
+            "editorial"
+          ]
+        },
+        {
+          "index": 11,
+          "layout": "question",
+          "keyMessage": "מי אחראי לאבטחת הנתונים?",
+          "support": "התשובה תלויה בשירות, בתצורה ובאופן השימוש.",
+          "sourceIds": [
+            "aws"
+          ]
+        },
+        {
+          "index": 12,
+          "layout": "closing",
+          "keyMessage": "אחריות משותפת. החלטות מודעות.",
+          "support": "מבינים את הגבול, מגדירים נכון ובודקים שוב.",
+          "sourceIds": [
+            "aws",
+            "editorial"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "northstar-review-en",
+      "title": "Northstar Lab | Illustrative Operating Review",
+      "locale": "en-US",
+      "file": "decks/northstar-review-en.aistudio.json",
+      "fictionalData": true,
+      "slides": [
+        {
+          "index": 1,
+          "layout": "cover",
+          "keyMessage": "An operating review, not a victory lap",
+          "support": "What should leadership decide when growth tests capacity?",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 2,
+          "layout": "statement",
+          "keyMessage": "Momentum meets a bottleneck",
+          "support": "In this scenario, delivery reliability is the next constraint.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 3,
+          "layout": "metric",
+          "keyMessage": "Three signals worth discussing",
+          "support": "All figures are invented examples — not reported results.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 4,
+          "layout": "split",
+          "keyMessage": "Two signals; one trade-off",
+          "support": "A growing pipeline is not the whole story.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 5,
+          "layout": "three",
+          "keyMessage": "Three hypotheses, not conclusions",
+          "support": "What might explain the scenario?",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 6,
+          "layout": "process",
+          "keyMessage": "A hypothetical conversion path",
+          "support": "This sample funnel contains no customer data.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 7,
+          "layout": "focus",
+          "keyMessage": "Demand is not the only constraint",
+          "support": "Growing volume can erode reliability without capacity controls.",
+          "sourceIds": [
+            "synthetic",
+            "editorial"
+          ]
+        },
+        {
+          "index": 8,
+          "layout": "compare",
+          "keyMessage": "Change the operating model",
+          "support": "Reduce hidden work before committing to scale.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 9,
+          "layout": "quote",
+          "keyMessage": "Measure reliability, not volume alone",
+          "support": "A principle to guide decisions in this fictional scenario.",
+          "sourceIds": [
+            "editorial",
+            "synthetic"
+          ]
+        },
+        {
+          "index": 10,
+          "layout": "grid",
+          "keyMessage": "Four levers deserve an owner",
+          "support": "Every proposal needs a measurable outcome.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 11,
+          "layout": "question",
+          "keyMessage": "What decision is needed today?",
+          "support": "Authorize a two-sprint, capped service pilot with a review date.",
+          "sourceIds": [
+            "synthetic"
+          ]
+        },
+        {
+          "index": 12,
+          "layout": "closing",
+          "keyMessage": "Protect the promise as you grow",
+          "support": "Agree on an owner, a success measure and a review date.",
+          "sourceIds": [
+            "editorial",
+            "synthetic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bidi-json-lab",
+      "title": "RTL × API | מעבדת תיעוד טכני",
+      "locale": "he-IL",
+      "file": "decks/bidi-json-lab.aistudio.json",
+      "fictionalData": false,
+      "slides": [
+        {
+          "index": 1,
+          "layout": "cover",
+          "keyMessage": "עברית × API",
+          "support": "איך בונים תיעוד טכני שגם נקרא נכון וגם נשאר עריך?",
+          "sourceIds": [
+            "w3c",
+            "rfc8259",
+            "rfc3339"
+          ]
+        },
+        {
+          "index": 2,
+          "layout": "statement",
+          "keyMessage": "כיוון כתיבה הוא חלק מהמידע",
+          "support": "הוא משנה כיצד קוראים מספרים, קוד וסימני פיסוק.",
+          "sourceIds": [
+            "w3c"
+          ]
+        },
+        {
+          "index": 3,
+          "layout": "three",
+          "keyMessage": "שלושה סוגי כיוון",
+          "support": "לכל מקטע כדאי לתת הקשר ברור.",
+          "sourceIds": [
+            "w3c"
+          ]
+        },
+        {
+          "index": 4,
+          "layout": "split",
+          "keyMessage": "JSON הוא מבנה, לא תמונה",
+          "support": "אפשר להציג את המידע בלי לאבד יכולת עריכה.",
+          "sourceIds": [
+            "rfc8259"
+          ]
+        },
+        {
+          "index": 5,
+          "layout": "metric",
+          "keyMessage": "שלושה עוגנים לתיעוד",
+          "support": "תקנים עוזרים למנוע פרשנות שגויה.",
+          "sourceIds": [
+            "rfc8259",
+            "rfc3339",
+            "w3c"
+          ]
+        },
+        {
+          "index": 6,
+          "layout": "process",
+          "keyMessage": "איך אירוע הופך לרישום?",
+          "support": "תרחיש לימודי ללא נתוני משתמש.",
+          "sourceIds": [
+            "scenario",
+            "rfc8259",
+            "rfc3339"
+          ]
+        },
+        {
+          "index": 7,
+          "layout": "focus",
+          "keyMessage": "2026-11-03T09:00:00Z",
+          "support": "דוגמת זמן הכוללת סמן UTC מפורש.",
+          "sourceIds": [
+            "rfc3339"
+          ]
+        },
+        {
+          "index": 8,
+          "layout": "compare",
+          "keyMessage": "אותו מידע, סדר קריאה אחר",
+          "support": "הפרדה למקטעים מבהירה את הכיוון.",
+          "sourceIds": [
+            "w3c",
+            "scenario"
+          ]
+        },
+        {
+          "index": 9,
+          "layout": "quote",
+          "keyMessage": "טקסט תקין לא מספיק",
+          "support": "צריך גם סדר קריאה תקין וקובץ שניתן לעריכה.",
+          "sourceIds": [
+            "editorial"
+          ]
+        },
+        {
+          "index": 10,
+          "layout": "grid",
+          "keyMessage": "ארבע מלכודות שכדאי לבדוק",
+          "support": "מקטעים טכניים עם סימנים בכיוונים שונים.",
+          "sourceIds": [
+            "w3c",
+            "rfc8259",
+            "rfc3339",
+            "scenario"
+          ]
+        },
+        {
+          "index": 11,
+          "layout": "question",
+          "keyMessage": "מה קודם בודקים ב־RTL?",
+          "support": "את כיוון המקטע, הפיסוק והמיקום של המספר.",
+          "sourceIds": [
+            "w3c"
+          ]
+        },
+        {
+          "index": 12,
+          "layout": "closing",
+          "keyMessage": "כיוון מפורש. תוכן עריך.",
+          "support": "מרנדרים, בודקים, מתקנים — ורק אז מייצאים.",
+          "sourceIds": [
+            "editorial",
+            "w3c"
+          ]
+        }
+      ]
+    }
+  ]
+}
