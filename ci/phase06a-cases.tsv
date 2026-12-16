@@ -1,0 +1,23 @@
+stock_id	file_and_full_title
+bcae40db5193f1cd15ed-a01f68573fd7101e1e01	first-run-welcome.spec.cjs › UI language persists across reload as a preference, and unreadable storage falls back to Hebrew
+bcae40db5193f1cd15ed-dd7de2b5c60d6347b6b5	first-run-welcome.spec.cjs › a new profile still shows the hint once, then a second page does not
+bcae40db5193f1cd15ed-8f74af8fca4fc94833bf	first-run-welcome.spec.cjs › a pending unsaved-edit slot suppresses the welcome strip (does not assert recovered content)
+bcae40db5193f1cd15ed-6b82544230457306c2a2	first-run-welcome.spec.cjs › a project imported from JSON is not treated as fresh when the flag is cleared
+bcae40db5193f1cd15ed-7974de63888d8709d463	first-run-welcome.spec.cjs › a real backup file restored into a new profile is not treated as fresh
+bcae40db5193f1cd15ed-1e0eaf067155db56b0de	first-run-welcome.spec.cjs › a real project action hides the hint: import creates a project, or editing the deck title
+bcae40db5193f1cd15ed-be49566e7c6d351a9f5d	first-run-welcome.spec.cjs › an edited built-in sample is not treated as fresh when the flag is cleared
+bcae40db5193f1cd15ed-a1cee5cc997931ee0800	first-run-welcome.spec.cjs › create, improve and paste open the right dialog and the hint stays through open and cancel
+bcae40db5193f1cd15ed-7a69fa9efb0bd561a97b	first-run-welcome.spec.cjs › dismiss hides it and a refresh does not bring it back
+bcae40db5193f1cd15ed-875ae54921feccc8c267	first-run-welcome.spec.cjs › en: Guided start at 1280x720 keeps three actions fully inside the modal, hit-testable, focusable and clickable for every goal and target
+bcae40db5193f1cd15ed-34b120ca20c80ddba8cc	first-run-welcome.spec.cjs › flag already set: the strip is not shown on a fresh library
+bcae40db5193f1cd15ed-a098b74b11a29f1bdca1	first-run-welcome.spec.cjs › fresh library: strip shows create, improve, paste and sample, in Hebrew and English
+bcae40db5193f1cd15ed-e3ff0776ad338334ab78	first-run-welcome.spec.cjs › guide target note sits beside the selector and stays above the fold at 1280x720
+bcae40db5193f1cd15ed-108d1d766be414554f1b	first-run-welcome.spec.cjs › he: Guided start at 1280x720 keeps three actions fully inside the modal, hit-testable, focusable and clickable for every goal and target
+bcae40db5193f1cd15ed-7edd76983a82ae244b84	first-run-welcome.spec.cjs › refresh without acting: the project exists now, so it does not return
+bcae40db5193f1cd15ed-affa3ca65fbfc4991659	first-run-welcome.spec.cjs › returning user with a project never sees it even when the flag is missing
+bcae40db5193f1cd15ed-3da42f02a17bb7a0587b	first-run-welcome.spec.cjs › storage that cannot write or read the flag skips the strip and the app works
+ba3d08f0be1941ceb518-a9ce780180910883e371	project-library.spec.cjs › JSON import creates a separate recoverable project
+ba3d08f0be1941ceb518-ad938c028bdf9f02d7f3	project-library.spec.cjs › creating another deck does not overwrite original and projects survive refresh
+ba3d08f0be1941ceb518-9646a7ad7a766811128f	project-library.spec.cjs › duplicate and delete are explicit and keep another project available
+ba3d08f0be1941ceb518-b1d81e0302f82ea150b9	project-library.spec.cjs › first run reviews and explicitly restores the old localStorage deck without deleting the backup
+ba3d08f0be1941ceb518-5070041b643092f2c4a8	project-library.spec.cjs › storage unavailable does not claim autosave or create destructive project
