@@ -1,0 +1,13 @@
+stock_id	file_and_full_title
+7ea04893ef6ccc0f5fa7-938dc5462fb872cb7136	slide-clipboard.spec.cjs › Delete on a focused non-active thumbnail then Cancel: no change, no undo entry, focus stays on that thumbnail and a later shortcut still targets it
+7ea04893ef6ccc0f5fa7-72d57a5e152d2f1ebaeb	slide-clipboard.spec.cjs › en-US: copy, paste repeatedly, cut, duplicate, delete+undo, with focus kept
+7ea04893ef6ccc0f5fa7-071936f3816686d740b6	slide-clipboard.spec.cjs › en-US: cut of the only slide refuses with no false toast, paste with nothing copied does nothing, dialog blocks
+7ea04893ef6ccc0f5fa7-d0a253872bc67560255d	slide-clipboard.spec.cjs › en-US: paste is one undo step, cut is one undo step, redo reapplies, pixels
+7ea04893ef6ccc0f5fa7-557d23218f9499e5e7af	slide-clipboard.spec.cjs › focused non-active thumbnail: copy/paste, cut, duplicate and delete use the focused slide, one undo each
+7ea04893ef6ccc0f5fa7-b690029d908a8277d588	slide-clipboard.spec.cjs › he-IL: copy, paste repeatedly, cut, duplicate, delete+undo, with focus kept
+7ea04893ef6ccc0f5fa7-aa8e9aff8063beb1e5be	slide-clipboard.spec.cjs › he-IL: cut of the only slide refuses with no false toast, paste with nothing copied does nothing, dialog blocks
+7ea04893ef6ccc0f5fa7-1d705732707df1836682	slide-clipboard.spec.cjs › he-IL: paste is one undo step, cut is one undo step, redo reapplies, pixels
+7ea04893ef6ccc0f5fa7-43135db2c9d258803457	slide-clipboard.spec.cjs › object selected on the open slide: Ctrl+C on that slide keeps object copy; focus on another thumbnail uses that slide
+7ea04893ef6ccc0f5fa7-f0a0f78f89ca55bd8bb7	slide-clipboard.spec.cjs › slide clipboard pastes into a new deck
+7ea04893ef6ccc0f5fa7-733482134abfd07df19f	slide-clipboard.spec.cjs › title field and inline text editing are not hijacked
+68005f5efa30596282f5-bab3faea244f47b18b75	slide-size-layouts.spec.cjs › layouts added to a 4:3 deck stay inside the slide
