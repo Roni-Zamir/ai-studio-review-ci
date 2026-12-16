@@ -1,0 +1,4 @@
+stock_id	file_and_full_title
+7fdf5c7fde4914b25665-58d76113f6c4ba1ce9eb	modal-focus.spec.cjs › x button label is bilingual
+7fdf5c7fde4914b25665-6404c1cd87c5027f78b7	modal-focus.spec.cjs › escape and x return focus to the invoker
+5e860fc64ab57bfabfe6-c2d3671e682838e0b87f	zz-modal-stale.spec.cjs › stale dismiss of a replaced dialog leaves the newer dialog focus and return target alone
