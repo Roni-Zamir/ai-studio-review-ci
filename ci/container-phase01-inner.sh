@@ -26,8 +26,20 @@ node_exact() { [[ $(node -v) == v22.24.0 ]]; }
 python_exact() { python3 -c 'import sys; assert sys.version_info[:3]==(3,12,16)'; }
 python_deps_exact() { python3 -c 'import importlib.metadata as m; assert m.version("python-pptx")=="1.0.2" and m.version("Pillow")=="13.0.0"'; }
 playwright_exact() { [[ $(node /runtime/pw/node_modules/playwright/cli.js --version) == 'Version 1.64.1' ]]; }
-chromium_exact() { /ms-playwright/chromium-1248/chrome-linux64/chrome --version | grep -Fq '156.0.8078.4'; }
-headless_exact() { /ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell --version | grep -Fq '156.0.8078.4'; }
+# The host pins the Linux AMD64 Noble image by digest. Its Chromium layer
+# bundles revision 1248 at version 156.0.8078.80 (both binaries).
+exact_image_browser() {
+  local binary=$1 digest=$2 value
+  printf '%s  %s\n' "$digest" "$binary" | sha256sum --quiet -c - || return 1
+  value=$("$binary" --version) || return 1
+  [[ "$value" =~ ^Google[[:space:]]Chrome[[:space:]]for[[:space:]]Testing[[:space:]]156[.]0[.]8078[.]80[[:blank:]]*$ ]]
+}
+chromium_exact() {
+  exact_image_browser /ms-playwright/chromium-1248/chrome-linux64/chrome 1bcad71ad1bff85955db13c6d8dd9f32374934d5a5cb079b526c46fb51f9bd97
+}
+headless_exact() {
+  exact_image_browser /ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell d34f5d1962280380a576c40cd50139f11d0ed0cfb17f69dad37e8cc8fd2b73fa
+}
 source_exact() { ( cd /src && sha256sum --quiet -c ci/phase01-source.sha256 ); }
 step identity identity
 step mount-boundary private_mounts
