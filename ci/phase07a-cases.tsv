@@ -1,0 +1,7 @@
+stock_id	file_and_full_title
+046bdace926531c9d4f1-76161664a6176f6c8e30	import-invalid-json-message.spec.cjs › a SyntaxError after a successful parse is not reported as invalid JSON
+046bdace926531c9d4f1-64b22cd41c64fec02f56	import-invalid-json-message.spec.cjs › non-JSON file import shows a plain message and changes nothing (en UI)
+046bdace926531c9d4f1-64d7d4108d7df6848edb	import-invalid-json-message.spec.cjs › non-JSON file import shows a plain message and changes nothing (he UI)
+046bdace926531c9d4f1-1e646dcd5b9747127a44	import-invalid-json-message.spec.cjs › pasted JSON: a SyntaxError after validation and create gets a neutral label
+046bdace926531c9d4f1-535fe36dd75349ce8383	import-invalid-json-message.spec.cjs › pasted JSON: a validation failure keeps the Invalid JSON label
+046bdace926531c9d4f1-e660ab4485f26a416cda	import-invalid-json-message.spec.cjs › valid JSON with a wrong shape keeps its own existing message
