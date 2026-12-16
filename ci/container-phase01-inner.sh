@@ -78,5 +78,10 @@ post_step app-workdir cd /src/apps/presentation-studio
 args=(node /runtime/pw/node_modules/playwright/cli.js test '(^|/)benchmarks\.spec\.cjs$' --config=playwright.config.cjs --test-list /work/cases.list --reporter=/src/ci/record-phase01.cjs)
 post_step collection env PHASE01_RECEIPT=/receipt/list.jsonl "${args[@]}" --list > /work/list.log 2>&1
 post_step collection-parity python3 /src/ci/verify-phase01.py list-verify /receipt/list.jsonl
-post_step execution env PHASE01_RECEIPT=/receipt/run.jsonl "${args[@]}" > /work/run.log 2>&1
+# The startup checks are isolated controls, not benchmark attempts. The exact
+# stock runner below still starts and checks its own webServer and browser.
+post_step reporter-probe node /src/ci/container-phase01-startup.cjs reporter
+post_step webserver-readiness python3 /src/ci/container-phase01-server-ready.py
+post_step browser-launch timeout --kill-after=2s 20s node /src/ci/container-phase01-startup.cjs browser
+post_step execution env PHASE01_RECEIPT=/receipt/run.jsonl PHASE01_ACTUAL_REPORTER=1 "${args[@]}" > /work/run.log 2>&1
 progress pass

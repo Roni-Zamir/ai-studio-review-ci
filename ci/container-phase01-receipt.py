@@ -43,6 +43,9 @@ PROGRESS={
     'app-workdir':'isolated app working directory',
     'collection':'Playwright collection invocation',
     'collection-parity':'exact three-ID collection parity check',
+    'reporter-probe':'isolated reporter construction and fixed smoke receipt',
+    'webserver-readiness':'standalone stock webServer loopback readiness and cleanup',
+    'browser-launch':'isolated stock headless Chromium launch and close',
     'execution':'Playwright test invocation',
 }
 
@@ -57,12 +60,17 @@ def progress_result(data, directory):
             detail=''
             if slug=='execution':
                 try:
+                    boot=safe_read(directory,'reporter-boot.txt',96)
+                    detail=(' Actual runner reporter initialization seen.' if boot==b'actual-run-reporter=initialized\n' else ' No validated actual runner reporter initialization.')
+                except (ValueError,OSError):
+                    detail=' No validated actual runner reporter initialization.'
+                try:
                     raw=safe_read(directory,'run.jsonl',LIMIT)
                     render(raw)  # validate every field before deriving the typed count
                     count=len({r['id'] for r in (json.loads(line,object_pairs_hook=pairs) for line in raw.splitlines()) if r['event']=='start'})
-                    detail=f' Validated test-start IDs: {count}/3.'
+                    detail+=f' Validated test-start IDs: {count}/3.'
                 except (ValueError,OSError,TypeError,KeyError,UnicodeError):
-                    detail=' No validated test-start receipt.'
+                    detail+=' No validated test-start receipt.'
             return (66,f'Post-preflight {desc}: {label}.{detail}')
     return (66,'Post-preflight: missing or invalid fixed-enum diagnostic.')
 

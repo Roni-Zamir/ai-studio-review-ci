@@ -20,16 +20,16 @@ def stage(root, dst):
         require(f.is_file() and f.resolve().is_relative_to(root) and not f.is_symlink(),'Unexpected source symlink or missing source')
         require(hashlib.sha256(f.read_bytes()).hexdigest()==digest,'Stock source digest differs')
         paths.append(p)
-    paths.extend(map(Path,['ci/phase01-source.sha256','ci/phase01-cases.tsv','ci/record-phase01.cjs','ci/verify-phase01.py','ci/container-phase01-inner.sh']))
+    paths.extend(map(Path,['ci/phase01-source.sha256','ci/phase01-cases.tsv','ci/record-phase01.cjs','ci/verify-phase01.py','ci/container-phase01-inner.sh','ci/container-phase01-server-ready.py','ci/container-phase01-startup.cjs']))
     for p in paths:
         f=root/p
         require(f.is_file() and f.resolve().is_relative_to(root) and not f.is_symlink(),'Unexpected control source')
         target=dst/p; target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(f,target)
     (dst/'apps/presentation-studio/test-results').mkdir()
-    require(len(paths)==81 and not (dst/'.git').exists(),'Unexpected isolated source scope')
+    require(len(paths)==83 and not (dst/'.git').exists(),'Unexpected isolated source scope')
     require(len(list(csv.DictReader((dst/'ci/phase01-cases.tsv').open(),delimiter='\t')))==3,'Unexpected selection row count')
-    print('Staged 76 checked sources and five declared controls; no checkout metadata.')
+    print('Staged 76 checked sources and seven declared controls; no checkout metadata.')
 
 
 def inspect(file, work, node, py, image, user):

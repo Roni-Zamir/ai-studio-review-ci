@@ -3,6 +3,11 @@
 const fs=require('node:fs');
 const path=require('node:path');
 class Receipt {
+  constructor() {
+    if(process.env.PHASE01_ACTUAL_REPORTER==='1'&&process.env.PHASE01_RECEIPT==='/receipt/run.jsonl') {
+      fs.writeFileSync('/receipt/reporter-boot.txt','actual-run-reporter=initialized\n',{flag:'wx',mode:0o600});
+    }
+  }
   emit(record) {
     const fd=fs.openSync(process.env.PHASE01_RECEIPT,'a',0o600);
     try {fs.writeFileSync(fd,JSON.stringify(record)+'\n'); fs.fsyncSync(fd);} finally{fs.closeSync(fd);}
