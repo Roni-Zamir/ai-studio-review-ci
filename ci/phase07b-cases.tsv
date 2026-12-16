@@ -1,0 +1,14 @@
+stock_id	file_and_full_title
+cec807a69899d1aeb62c-65efd967f388ae558257	export-preflight-formats.spec.cjs › canva: clipped box warns with format wording, Cancel exports nothing, Continue exports; fitting deck does not warn
+cec807a69899d1aeb62c-54adc31b41f804228c0f	export-preflight-formats.spec.cjs › html: clipped box warns with format wording, Cancel exports nothing, Continue exports; fitting deck does not warn
+cec807a69899d1aeb62c-32d1d0ac6ed8ebf7beba	export-preflight-formats.spec.cjs › pptx: clipped box warns with format wording, Cancel exports nothing, Continue exports; fitting deck does not warn
+cec807a69899d1aeb62c-0b36bb56fc59927e9c30	export-preflight-formats.spec.cjs › rich-text runs: clipped box warns before PNG export, fitting rich box does not
+7c5ced92ccd120f84714-a2131cd04d9b5737ec2f	export-fade-entrance.spec.cjs › fade + rise both carried: no motion confirm, motion and fades written, en-US
+7c5ced92ccd120f84714-632d6f44f39f2b4fd469	export-fade-entrance.spec.cjs › fade + rise both carried: no motion confirm, motion and fades written, he-IL
+7c5ced92ccd120f84714-021808b25dfd3d21fe4b	export-fade-entrance.spec.cjs › fade entrances only: p:timing written, no motion confirm, en-US
+7c5ced92ccd120f84714-6f0cb26e9a97528d8449	export-fade-entrance.spec.cjs › fade entrances only: p:timing written, no motion confirm, he-IL
+7c5ced92ccd120f84714-3fc68490795faf290e82	export-fade-entrance.spec.cjs › image between fades: spTgt spids match the final cNvPr ids of the animated shapes
+7c5ced92ccd120f84714-01b32212684d26a20ee5	export-fade-entrance.spec.cjs › table-cell entrance stays a loss: confirm names it, no effect written for the frame, en-US
+7c5ced92ccd120f84714-028da0e89f5ff0ab61bf	export-fade-entrance.spec.cjs › table-cell entrance stays a loss: confirm names it, no effect written for the frame, he-IL
+4f078ff10cdef5abc4e1-c6204499117d72852c41	export-motion.spec.cjs › exported HTML motion, en-US
+4f078ff10cdef5abc4e1-e1c888868093f0797f98	export-motion.spec.cjs › exported HTML motion, he-IL
