@@ -1,0 +1,12 @@
+stock_id	file_and_full_title
+bbe4e914b93e6ac2177a-44b35ee730f9bf79c7d0	zz-modal-backdrop-touch.spec.cjs › cancelled touch on the backdrop (pointercancel) does not close it and nothing beneath is operated [en/touch]
+bbe4e914b93e6ac2177a-5d035f7adf9b83aea607	zz-modal-backdrop-touch.spec.cjs › cancelled touch on the backdrop (pointercancel) does not close it and nothing beneath is operated [he/touch]
+bbe4e914b93e6ac2177a-5d4134ba56aed03afb2d	zz-modal-backdrop-touch.spec.cjs › tap on backdrop over a control closes once, nothing beneath receives events, focus returns [en/touch]
+bbe4e914b93e6ac2177a-8f395da4851ec122953f	zz-modal-backdrop-touch.spec.cjs › tap on backdrop over a control closes once, nothing beneath receives events, focus returns [he/touch]
+bbe4e914b93e6ac2177a-c51ed50e5f61b72dbad9	zz-modal-backdrop-touch.spec.cjs › touch drag from inside the dialog to the backdrop does not close it [en/touch]
+bbe4e914b93e6ac2177a-79a96c19ac0aeb7cc4ca	zz-modal-backdrop-touch.spec.cjs › touch drag from inside the dialog to the backdrop does not close it [he/touch]
+0c108ba3edd497fbad41-601b8ea6b76d87b78725	zz-modal-backdrop.spec.cjs › backdrop press over a visible action does not operate it [en/desktop]
+0c108ba3edd497fbad41-ddd4b2fd100e2d672438	zz-modal-backdrop.spec.cjs › backdrop press over a visible action does not operate it [en/mobile]
+0c108ba3edd497fbad41-b27a5209a3dca8721c62	zz-modal-backdrop.spec.cjs › backdrop press over a visible action does not operate it [he/desktop]
+0c108ba3edd497fbad41-738b79eab140627c59dc	zz-modal-backdrop.spec.cjs › backdrop press over a visible action does not operate it [he/mobile]
+0c108ba3edd497fbad41-22a620af7de0f0eb2ad9	zz-modal-backdrop.spec.cjs › press inside the dialog and release on the backdrop (text selection drag) does not close it; a press+release on the backdrop does
