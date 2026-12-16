@@ -1,0 +1,22 @@
+stock_id	file_and_full_title
+565db4dcf1abe85b8c95-f5fd902be1dffab4f527	autosave-concurrency.spec.cjs › a project deleted in tab B is not recreated by the stale tab autosave, and tab A says so
+565db4dcf1abe85b8c95-2d1eb98cfd58d002803d	autosave-concurrency.spec.cjs › both tabs without locks: the writer tab still leaves its unsaved-edit slot and the other tab keeps the foreign backup
+565db4dcf1abe85b8c95-7c98b0b50c2b2965b717	autosave-concurrency.spec.cjs › deleting is refused, and the project kept, when the browser cannot store the deletion marker; the stale tab then saves normally
+565db4dcf1abe85b8c95-b6b8a64a09227aa18abc	autosave-concurrency.spec.cjs › two fresh tabs recovering the same conflicted dead slot create exactly one recovery project
+565db4dcf1abe85b8c95-a4b233eaec13f85aa74c	autosave-concurrency.spec.cjs › without Web Locks a starting tab leaves every foreign backup in place and says so
+b9de180ee67049b0f243-6a67fc8268f8e5c2ccb2	autosave-flush.spec.cjs › a browser clock set back a day does not change what is restored
+b9de180ee67049b0f243-71a419b7bf4eb5bc6a82	autosave-flush.spec.cjs › a slot based on an older saved version never overwrites the newer saved project: both are kept
+b9de180ee67049b0f243-1ee6ac6987a53c5da562	autosave-flush.spec.cjs › a slot of a removed project is deleted at startup and project removal clears its slot
+b9de180ee67049b0f243-1913ce7362a8987f14ac	autosave-flush.spec.cjs › an edit survives a reload that happens right after it, without waiting for the autosave debounce
+b9de180ee67049b0f243-4feb622b1c7d15507b7a	autosave-flush.spec.cjs › two tabs, different projects: tab B working on another project never clears tab A's pending edit
+b9de180ee67049b0f243-f2b510533e4288f12578	autosave-flush.spec.cjs › two tabs, same project: tab A's failed save and tab B's later edit and save keep both edits
+b9de180ee67049b0f243-e0e868932d920a5dc904	autosave-flush.spec.cjs › unload with a failed save in one tab: the edit is recovered on the next open even while another tab is saving
+b9de180ee67049b0f243-0721aaea29ea52371122	autosave-flush.spec.cjs › when the IndexedDB save fails the page reports it, the edit stays in the slot and is restored later
+b9de180ee67049b0f243-bcede12325599b77ac5b	autosave-flush.spec.cjs › when the browser refuses the instant backup the page says so, and the normal save still lands
+85adaee02ec2728e9f9c-dc8daf71d87aaa2ff6e9	save-status-boundary.spec.cjs › actual projects write rejection propagates and recovers en
+85adaee02ec2728e9f9c-e53dbd45c9db794b0fd7	save-status-boundary.spec.cjs › actual projects write rejection propagates and recovers he
+85adaee02ec2728e9f9c-4348e2bbf5eb4ebba96b	save-status-boundary.spec.cjs › older save completing cannot replace a newer pending edit with green success
+85adaee02ec2728e9f9c-6d8ba2da3e869eda8c73	save-status-boundary.spec.cjs › unfinished initialization is neutral, not a save failure
+0dba38f466265e134a10-7c5ab484e7c818068d1a	save-status-sequencing.spec.cjs › a failed newest write is shown as a problem, an older failure does not hide a newer pending state, and a later success recovers
+0dba38f466265e134a10-827d84ef3eae979f89b9	save-status-sequencing.spec.cjs › an older save finishing while a newer edit is pending does not report saved
+0dba38f466265e134a10-9144946ecc97e2be246d	save-status-sequencing.spec.cjs › while the library is still starting (delayed migration) the chip is neutral, never a failure
