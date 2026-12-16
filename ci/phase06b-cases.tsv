@@ -1,0 +1,14 @@
+stock_id	file_and_full_title
+460c2b76bf023e26ead4-e775f7e81fcca51fc474	present-transition.spec.cjs › back into a slide that has a slide transition enters from the start side
+460c2b76bf023e26ead4-0fa2e5fa462b78c8f188	present-transition.spec.cjs › navigating into a fade slide animates the stage for 320ms
+460c2b76bf023e26ead4-52f6e773ce7bf9635417	present-transition.spec.cjs › no stored transition or unknown value: nothing
+460c2b76bf023e26ead4-d3152d56a0dccb1df01c	present-transition.spec.cjs › opening Present plays no slide transition
+460c2b76bf023e26ead4-48eabce3b86a19db4223	present-transition.spec.cjs › rapid navigation leaves at most one transition on the stage
+460c2b76bf023e26ead4-b768a98b3e0e7f94f50e	present-transition.spec.cjs › reduced motion: no slide transition
+460c2b76bf023e26ead4-0db80055769903b6a75a	present-transition.spec.cjs › slide transition direction: forward enters from the end, back from the start (ltr)
+5731e7a1366c40b76c14-8fc04126134b0c0b9032	entrance-ready.spec.cjs › data-entered appears after the entrance animation and positions are stable from then on
+5731e7a1366c40b76c14-7d4389b74766adf95a23	entrance-ready.spec.cjs › light theme has no entrance animation and is ready at once; the attribute is not set before the panes exist
+5731e7a1366c40b76c14-8838b159636c40de7085	entrance-ready.spec.cjs › with reduced motion the attribute is set without waiting for any animation
+6ab2547e5847edaf46f6-51f172d9e7d091b03804	present-notes-chrome.spec.cjs › long wrapped notes: last line clear of the counter at the bottom (he UI, 1280px, English deck)
+6ab2547e5847edaf46f6-8c2bf56ef6100cb91f6e	present-notes-chrome.spec.cjs › notes warning direction and counter clearance (en UI, Hebrew sample deck)
+6ab2547e5847edaf46f6-04c6a2c4c5df3129c07f	present-notes-chrome.spec.cjs › notes warning direction and counter clearance (he UI, Hebrew sample deck)
