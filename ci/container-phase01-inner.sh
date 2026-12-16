@@ -58,9 +58,25 @@ step headless-path test -x /ms-playwright/chromium_headless_shell-1248/chrome-he
 step headless-version headless_exact
 step source-integrity source_exact
 mark pass
-python3 /src/ci/verify-phase01.py list-input > /work/cases.list
-cd /src/apps/presentation-studio
+
+# Post-preflight diagnostic state is separate from the accepted isolation marker.
+# Only fixed labels cross the receipt mount; collection/run output stays ephemeral.
+progress() {
+  local t
+  t=$(mktemp /receipt/.progress.XXXXXXXX) || return
+  printf 'isolated-stock-progress=%s\n' "$1" > "$t" || return
+  mv -T -- "$t" /receipt/progress.txt
+}
+post_step() {
+  local label=$1 rc=0; shift
+  progress "checking:$label"
+  "$@" || rc=$?
+  if (( rc != 0 )); then progress "failed:$label"; return "$rc"; fi
+}
+post_step selection-file python3 /src/ci/verify-phase01.py list-input > /work/cases.list
+post_step app-workdir cd /src/apps/presentation-studio
 args=(node /runtime/pw/node_modules/playwright/cli.js test '(^|/)benchmarks\.spec\.cjs$' --config=playwright.config.cjs --test-list /work/cases.list --reporter=/src/ci/record-phase01.cjs)
-PHASE01_RECEIPT=/receipt/list.jsonl "${args[@]}" --list > /work/list.log 2>&1
-python3 /src/ci/verify-phase01.py list-verify /receipt/list.jsonl
-PHASE01_RECEIPT=/receipt/run.jsonl "${args[@]}" > /work/run.log 2>&1
+post_step collection env PHASE01_RECEIPT=/receipt/list.jsonl "${args[@]}" --list > /work/list.log 2>&1
+post_step collection-parity python3 /src/ci/verify-phase01.py list-verify /receipt/list.jsonl
+post_step execution env PHASE01_RECEIPT=/receipt/run.jsonl "${args[@]}" > /work/run.log 2>&1
+progress pass

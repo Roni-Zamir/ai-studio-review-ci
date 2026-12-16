@@ -52,6 +52,11 @@ if ! [[ $(docker inspect --format '{{.State.Running}}' "$cid") == false ]]; then
 fi
 marker=0
 python3 "$root/ci/container-phase01-receipt.py" marker "$w/receipt" || marker=66
+progress_status=66
+if [[ $marker == 0 ]]; then
+  progress_status=0
+  python3 "$root/ci/container-phase01-receipt.py" progress "$w/receipt" || progress_status=66
+fi
 if (( rc != 0 )); then echo 'Container phase stopped; see sanitized attempt receipt if valid.' >&2; exit "$rc"; fi
-[[ $marker == 0 ]]
-python3 "$root/ci/container-phase01-receipt.py" summary "$w/receipt" > "$w/validated-receipt.md"
+[[ $marker == 0 && $progress_status == 0 ]]
+python3 "$root/ci/container-phase01-receipt.py" complete "$w/receipt"
