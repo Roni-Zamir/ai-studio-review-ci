@@ -1,0 +1,59 @@
+name: Studio Phase 4B synthetic rich text and paragraph geometry (isolated container)
+'on':
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: 'Reviewed public source commit, lowercase Git SHA'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: studio-phase-04b
+  cancel-in-progress: false
+jobs:
+  rich-text:
+    if: >-
+      github.repository == 'Roni-Zamir/ai-studio-review-ci' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      inputs.reviewed_sha == github.sha
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      REVIEW_SHA: ${{ inputs.reviewed_sha }}
+    steps:
+      - name: Check exact dispatch envelope
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == 'Roni-Zamir/ai-studio-review-ci' && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$REVIEW_SHA" =~ ^[a-f0-9]{40}$ && "$GITHUB_SHA" == "$REVIEW_SHA" ]]
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1]))["repository"]; assert r["private"] is False and r["full_name"]=="Roni-Zamir/ai-studio-review-ci"' "$GITHUB_EVENT_PATH"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact source and standard VM Docker support
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$REVIEW_SHA" && "$(id -u)" -gt 0 ]]
+          sha256sum --quiet -c ci/phase04b-source.sha256
+          docker version --format '{{.Server.Os}}/{{.Server.Arch}}' | grep -Fx linux/amd64
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.24.0'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.16'
+      - name: Preflight and run only the 20 pinned synthetic cases
+        shell: bash
+        run: bash ci/container-phase04b-host.sh run
+      - name: Publish sanitized result to job summary
+        if: ${{ always() }}
+        shell: bash
+        run: bash ci/container-phase04b-host.sh summary

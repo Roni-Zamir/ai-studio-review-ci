@@ -1,0 +1,21 @@
+stock_id	file_and_full_title
+858cfd18d9f8e10d7ea6-068aab9804d9b489939d	inline-edit-style.spec.cjs › B1 white bold: select-all, backspace, type keeps #FFFFFF bold
+858cfd18d9f8e10d7ea6-3a030ae7782b7700a886	inline-edit-style.spec.cjs › B10 contrast oracle after empty-then-type on dark slide
+858cfd18d9f8e10d7ea6-58466031a8df8d99a88c	inline-edit-style.spec.cjs › B11 emptied second paragraph keeps ITS style, not the first paragraph
+858cfd18d9f8e10d7ea6-728c0ac96193ab2105a2	inline-edit-style.spec.cjs › B12 toolbar Bold toggle after delete-to-empty overrides the remembered bold
+858cfd18d9f8e10d7ea6-21bca8202f411db186c0	inline-edit-style.spec.cjs › B13 emptied by selection then caret moves to paragraph 1: remembered style must not leak
+858cfd18d9f8e10d7ea6-10fb6b761e7c8af2d4d4	inline-edit-style.spec.cjs › B14 toolbar Bold toggled BEFORE deleting wins over remembered bold (precedence)
+858cfd18d9f8e10d7ea6-516a8ef98d8e9345618d	inline-edit-style.spec.cjs › B15 a stale delete-position must not suppress a later toolbar style
+858cfd18d9f8e10d7ea6-8f7485006fe6363bbec1	inline-edit-style.spec.cjs › B2 mixed runs: empty then type keeps left run style
+858cfd18d9f8e10d7ea6-49f79174038898104331	inline-edit-style.spec.cjs › B3 char-by-char backspace to empty then type
+858cfd18d9f8e10d7ea6-acbd7cd71d5ffabd26cf	inline-edit-style.spec.cjs › B4 cut all then type keeps style
+858cfd18d9f8e10d7ea6-32013d7ad87149bcc732	inline-edit-style.spec.cjs › B5 caret move after empty clears delete-pending style
+858cfd18d9f8e10d7ea6-d710f9ce43cf89258cbf	inline-edit-style.spec.cjs › B5b delete-remembered style is dropped when the caret moves to another paragraph
+858cfd18d9f8e10d7ea6-ee51ee8ff8ceeb19fda8	inline-edit-style.spec.cjs › B6 undo restores runs; redo then type keeps style
+858cfd18d9f8e10d7ea6-c33b6f7ad04c770ce27e	inline-edit-style.spec.cjs › B7 toolbar bold after empty wins over remembered style
+858cfd18d9f8e10d7ea6-1b0d1a14c273e75617bb	inline-edit-style.spec.cjs › B8 object with no runs stays without style keys
+858cfd18d9f8e10d7ea6-c4d5e2e864dd1b81ada1	inline-edit-style.spec.cjs › B9 partial delete does not empty paragraph
+b9c628d48bea500f7a35-b87f4e303af904b72909	rich-paragraph-size.spec.cjs › HTML export applies the same non-list rule
+b9c628d48bea500f7a35-b66ce18fbe7193ffc543	rich-paragraph-size.spec.cjs › list paragraph geometry is unchanged for mixed sizes (ltr); non-list paragraph still follows its own size
+b9c628d48bea500f7a35-258b0b4209725b59ac0d	rich-paragraph-size.spec.cjs › list paragraph geometry is unchanged for mixed sizes (rtl); non-list paragraph still follows its own size
+b9c628d48bea500f7a35-7846a30555eead1a7f65	rich-paragraph-size.spec.cjs › paragraph line box follows its own run sizes; unsized or mixed runs keep the box default
