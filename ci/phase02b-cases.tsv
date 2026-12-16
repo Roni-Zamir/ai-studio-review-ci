@@ -1,0 +1,25 @@
+stock_id	file_and_full_title
+f732c7d12e1f2375992c-ab19067351fe52dfb498	narrow-editor.spec.cjs › at exactly 800px the desktop layout fits without sideways scroll
+f732c7d12e1f2375992c-54a0846e11e23d59e4b5	narrow-editor.spec.cjs › desktop layout keeps the fixed-height three-pane editor
+f732c7d12e1f2375992c-41d68192a9350b06c16a	narrow-editor.spec.cjs › narrow editor 320px (en): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-20f92ff8b8284ea67ce1	narrow-editor.spec.cjs › narrow editor 320px (he): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-43862c69a251917cfc48	narrow-editor.spec.cjs › narrow editor 392px (en): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-81ac2b434306aee2cf69	narrow-editor.spec.cjs › narrow editor 392px (he): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-c96de8e028a3fc2ae652	narrow-editor.spec.cjs › narrow editor 600px (en): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-138156ddae49e2e59ed3	narrow-editor.spec.cjs › narrow editor 600px (he): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-4a01b50657fb6d60667d	narrow-editor.spec.cjs › narrow editor 761px (en): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-eb683e600df35d63d8e3	narrow-editor.spec.cjs › narrow editor 761px (he): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-d1439b4495b9eca52e63	narrow-editor.spec.cjs › narrow editor 799px (en): no sideways page, every critical control on screen, editing works
+f732c7d12e1f2375992c-516d185383f7e7b97b38	narrow-editor.spec.cjs › narrow editor 799px (he): no sideways page, every critical control on screen, editing works
+5cb2c8b158f0ee385454-5ca05acc934aef2646a8	short-window-pager.spec.cjs › pager and zoom are hittable at 1024x720 (en UI)
+5cb2c8b158f0ee385454-fe716ddffdf7aca652dd	short-window-pager.spec.cjs › pager and zoom are hittable at 1024x720 (he UI)
+5cb2c8b158f0ee385454-13f165f8e26dcf98500c	short-window-pager.spec.cjs › pager and zoom are hittable at 1280x650 (en UI)
+5cb2c8b158f0ee385454-84c7a9191be67de513c0	short-window-pager.spec.cjs › pager and zoom are hittable at 1280x650 (he UI)
+5cb2c8b158f0ee385454-a48006a9e9e250404413	short-window-pager.spec.cjs › pager and zoom are hittable at 1366x657 (en UI)
+5cb2c8b158f0ee385454-a9bd1572def5aef18b78	short-window-pager.spec.cjs › pager and zoom are hittable at 1366x657 (he UI)
+5cb2c8b158f0ee385454-5b03c890592f83ac04dc	short-window-pager.spec.cjs › pager and zoom are hittable at 800x500 (en UI)
+5cb2c8b158f0ee385454-818ccbdbc6a0bf960d7b	short-window-pager.spec.cjs › pager and zoom are hittable at 800x500 (he UI)
+5cb2c8b158f0ee385454-c71ed5386a168084f7d9	short-window-pager.spec.cjs › pager and zoom are hittable at 800x600 (en UI)
+5cb2c8b158f0ee385454-8a62105ab5dabb435974	short-window-pager.spec.cjs › pager and zoom are hittable at 800x600 (he UI)
+5cb2c8b158f0ee385454-eb0c9282d43ca85b76ce	short-window-pager.spec.cjs › pager and zoom are hittable at 800x720 (en UI)
+5cb2c8b158f0ee385454-6bdb42bf9cfce3a7913e	short-window-pager.spec.cjs › pager and zoom are hittable at 800x720 (he UI)
