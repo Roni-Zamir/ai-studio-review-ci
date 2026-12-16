@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Host-only validation for files written by the untrusted test container."""
+import csv, hashlib, json, os, stat, sys
+from pathlib import Path
+
+HERE=Path(__file__).resolve().parent
+LIMIT=32*1024
+FINISH={'passed','failed','timedout','interrupted'}
+RESULT={'passed','failed','timedOut','skipped','interrupted'}
+
+
+def need(ok):
+    if not ok:
+        raise ValueError('Invalid sanitized phase receipt')
+
+
+def safe_read(directory, name, limit):
+    parent=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:
+        fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC,dir_fd=parent)
+        try:
+            a=os.fstat(fd)
+            need(stat.S_ISREG(a.st_mode) and a.st_nlink==1 and a.st_uid==os.getuid() and 0<a.st_size<=limit)
+            buf=bytearray()
+            while len(buf)<=limit:
+                part=os.read(fd,min(8192,limit+1-len(buf)))
+                if not part:break
+                buf.extend(part)
+            b=os.fstat(fd)
+            need((a.st_dev,a.st_ino,a.st_size,a.st_mtime_ns,a.st_ctime_ns,a.st_nlink)==(b.st_dev,b.st_ino,b.st_size,b.st_mtime_ns,b.st_ctime_ns,b.st_nlink) and len(buf)==a.st_size)
+            return bytes(buf)
+        finally:os.close(fd)
+    finally:os.close(parent)
+
+
+def pairs(xs):
+    out=dict(xs); need(len(out)==len(xs)); return out
+
+
+def keys(r,*names):
+    need(type(r) is dict and set(r)==set(names))
+
+
+def integer(i,lo,hi):
+    need(type(i) is int and lo<=i<=hi)
+
+
+def render(data):
+    expected={r['stock_id']:r['file_and_full_title'] for r in csv.DictReader((HERE/'phase01-cases.tsv').open(newline='',encoding='utf-8'),delimiter='\t')}
+    need(len(expected)==3 and data.endswith(b'\n'))
+    rows=data.splitlines(); need(1<=len(rows)<=32)
+    rec=[json.loads(x,object_pairs_hook=pairs) for x in rows]
+    first=rec[0]; keys(first,'event','workers','cases'); need(first['event']=='collect'); integer(first['workers'],1,1)
+    need(type(first['cases']) is list and len(first['cases'])==3)
+    found={}
+    for c in first['cases']:
+        keys(c,'id','key','retries','timeout_ms','expected'); i=c['id']; need(type(i) is str and i in expected and i not in found)
+        need(c['key']==expected[i] and c['expected']=='passed'); integer(c['retries'],1,1); integer(c['timeout_ms'],30000,30000); found[i]=c['key']
+    need(found==expected)
+    started=set(); ends={}; finish='incomplete'
+    for j,r in enumerate(rec[1:],1):
+        need(type(r) is dict and type(r.get('event')) is str)
+        typ=r['event']
+        if typ in ('start','end'):
+            if typ=='start':keys(r,'event','id','retry','at_ms')
+            else:keys(r,'event','id','retry','status','expected','duration_ms')
+            i=r['id']; k=r['retry']; need(type(i) is str and i in expected); integer(k,0,1); idx=(i,k)
+            if typ=='start':
+                integer(r['at_ms'],0,9007199254740991); need(idx not in started)
+                if k==1:need((i,0) in ends and ends[(i,0)][0] not in ('passed','skipped'))
+                started.add(idx)
+            else:
+                need(idx in started and idx not in ends and type(r['status']) is str and r['status'] in RESULT and r['expected']=='passed')
+                integer(r['duration_ms'],0,2400000); ends[idx]=(r['status'],r['duration_ms'])
+        elif typ=='error': keys(r,'event')
+        elif typ=='finish':
+            keys(r,'event','status','duration_ms'); need(j==len(rec)-1 and type(r['status']) is str and r['status'] in FINISH)
+            integer(r['duration_ms'],0,2400000); finish=r['status']
+        else:need(False)
+    if finish=='passed':need(all(((i,0) in ends and ends[i,0][0]=='passed') or ((i,1) in ends and ends[i,1][0]=='passed') for i in expected))
+    out=['### Phase 1 container: synthetic benchmark receipt','',f'Selection SHA-256: {hashlib.sha256((HERE/"phase01-cases.tsv").read_bytes()).hexdigest()}',f'Sanitized journal SHA-256: {hashlib.sha256(data).hexdigest()}',f'Runner finish: {finish}']
+    for i in expected:
+        out.append(i)
+        for k in (0,1):
+            if (i,k) in ends:
+                st,ms=ends[i,k]; out.append(f'- attempt {k+1}: {st} ({ms} ms)')
+            elif (i,k) in started:out.append(f'- attempt {k+1}: interrupted or inconclusive')
+        if (i,0) not in started:out.append('- no recorded attempt')
+    return '\n'.join(out)
+
+
+if __name__=='__main__':
+    try:
+        need(len(sys.argv)==3)
+        if sys.argv[1]=='marker':need(safe_read(sys.argv[2],'preflight.txt',128)==b'isolated-stock-preflight=pass\n')
+        elif sys.argv[1]=='summary':print(render(safe_read(sys.argv[2],'run.jsonl',LIMIT)))
+        else:need(False)
+    except (ValueError, OSError, TypeError, KeyError, UnicodeError):
+        print('Container receipt missing or invalid; no untrusted content was published.',file=sys.stderr)
+        raise SystemExit(66)
