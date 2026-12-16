@@ -1,19 +1,51 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-[[ $(id -u) -gt 0 && ! -e /var/run/docker.sock && ! -e /run/docker.sock && ! -e /src/.git ]]
-[[ $(find /sys/class/net -mindepth 1 -maxdepth 1 -printf '%f\n') == lo ]]
-[[ $(awk 'END{print NR}' /proc/net/route) -eq 1 ]]
-awk '$1 ~ /^0+$/ && $2 == "00" && $NF != "lo" {fail=1} END {exit fail}' /proc/net/ipv6_route
-if env | cut -d= -f1 | grep -Eiq 'TOKEN|PASSWORD|SECRET|CREDENTIAL|GITHUB|ACTIONS|SSH|VAULT|DOCKER_HOST'; then exit 66; fi
-mkdir "$HOME"
-[[ $(node -v) == v22.24.0 ]]
-python3 -c 'import sys,importlib.metadata as m; assert sys.version_info[:3]==(3,12,16) and m.version("python-pptx")=="1.0.2" and m.version("Pillow")=="13.0.0"'
-[[ $(node /runtime/pw/node_modules/playwright/cli.js --version) == 'Version 1.64.1' ]]
-/ms-playwright/chromium-1248/chrome-linux64/chrome --version | grep -Fq '156.0.8078.4'
-/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell --version | grep -Fq '156.0.8078.4'
-( cd /src; sha256sum --quiet -c ci/phase01-source.sha256 )
-printf '%s\n' 'isolated-stock-preflight=pass' > /receipt/preflight.txt
+# Fixed preflight enums only, never command stderr, path values, or exception text.
+mark() {
+  local t
+  t=$(mktemp /receipt/.preflight.XXXXXXXX) || return
+  printf 'isolated-stock-preflight=%s\n' "$1" > "$t" || return
+  mv -T -- "$t" /receipt/preflight.txt
+}
+step() {
+  local label=$1; shift
+  mark "checking:$label"
+  if ! "$@"; then mark "failed:$label"; exit 66; fi
+}
+identity() { [[ $(id -u) -gt 0 ]]; }
+private_mounts() { [[ ! -e /var/run/docker.sock && ! -e /run/docker.sock && ! -e /src/.git ]]; }
+loopback_only() { [[ $(find /sys/class/net -mindepth 1 -maxdepth 1 -printf '%f\n') == lo ]]; }
+ipv4_empty() { [[ $(awk 'END{print NR}' /proc/net/route) -eq 1 ]]; }
+ipv6_isolated() { awk '$1 ~ /^0+$/ && $2 == "00" && $NF != "lo" {fail=1} END {exit fail}' /proc/net/ipv6_route; }
+no_credential_env() {
+  local names
+  names=$(env | cut -d= -f1) && ! grep -Eiq 'TOKEN|PASSWORD|SECRET|CREDENTIAL|GITHUB|ACTIONS|SSH|VAULT|DOCKER_HOST' <<< "$names"
+}
+node_exact() { [[ $(node -v) == v22.24.0 ]]; }
+python_exact() { python3 -c 'import sys; assert sys.version_info[:3]==(3,12,16)'; }
+python_deps_exact() { python3 -c 'import importlib.metadata as m; assert m.version("python-pptx")=="1.0.2" and m.version("Pillow")=="13.0.0"'; }
+playwright_exact() { [[ $(node /runtime/pw/node_modules/playwright/cli.js --version) == 'Version 1.64.1' ]]; }
+chromium_exact() { /ms-playwright/chromium-1248/chrome-linux64/chrome --version | grep -Fq '156.0.8078.4'; }
+headless_exact() { /ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell --version | grep -Fq '156.0.8078.4'; }
+source_exact() { ( cd /src && sha256sum --quiet -c ci/phase01-source.sha256 ); }
+step identity identity
+step mount-boundary private_mounts
+step loopback loopback_only
+step ipv4-routes ipv4_empty
+step ipv6-routes ipv6_isolated
+step credential-environment no_credential_env
+step scratch-home mkdir "$HOME"
+step node-version node_exact
+step python-version python_exact
+step python-packages python_deps_exact
+step playwright-version playwright_exact
+step chromium-path test -x /ms-playwright/chromium-1248/chrome-linux64/chrome
+step chromium-version chromium_exact
+step headless-path test -x /ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
+step headless-version headless_exact
+step source-integrity source_exact
+mark pass
 python3 /src/ci/verify-phase01.py list-input > /work/cases.list
 cd /src/apps/presentation-studio
 args=(node /runtime/pw/node_modules/playwright/cli.js test '(^|/)benchmarks\.spec\.cjs$' --config=playwright.config.cjs --test-list /work/cases.list --reporter=/src/ci/record-phase01.cjs)

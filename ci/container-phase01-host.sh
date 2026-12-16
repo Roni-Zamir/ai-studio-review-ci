@@ -51,11 +51,7 @@ if ! [[ $(docker inspect --format '{{.State.Running}}' "$cid") == false ]]; then
   echo 'Container did not report stopped; no receipt trusted.' >&2; exit 66
 fi
 marker=0
-if python3 "$root/ci/container-phase01-receipt.py" marker "$w/receipt"; then
-  echo 'Hosted isolation and exact toolchain preflight PASS.'
-else
-  marker=66
-fi
+python3 "$root/ci/container-phase01-receipt.py" marker "$w/receipt" || marker=66
 if (( rc != 0 )); then echo 'Container phase stopped; see sanitized attempt receipt if valid.' >&2; exit "$rc"; fi
 [[ $marker == 0 ]]
 python3 "$root/ci/container-phase01-receipt.py" summary "$w/receipt" > "$w/validated-receipt.md"

@@ -8,6 +8,35 @@ LIMIT=32*1024
 FINISH={'passed','failed','timedout','interrupted'}
 RESULT={'passed','failed','timedOut','skipped','interrupted'}
 
+PREFLIGHT={
+    'identity':'non-root identity',
+    'mount-boundary':'isolated source and socket boundary',
+    'loopback':'loopback-only network devices',
+    'ipv4-routes':'IPv4 routes',
+    'ipv6-routes':'IPv6 routes',
+    'credential-environment':'credential-free environment',
+    'scratch-home':'private scratch HOME',
+    'node-version':'Node version',
+    'python-version':'Python version',
+    'python-packages':'Python package versions',
+    'playwright-version':'Playwright version',
+    'chromium-path':'Chromium executable path',
+    'chromium-version':'Chromium version',
+    'headless-path':'headless Chromium executable path',
+    'headless-version':'headless Chromium version',
+    'source-integrity':'exact staged source hashes',
+}
+
+
+def marker_result(data):
+    if data==b'isolated-stock-preflight=pass\n':
+        return (0,'Container preflight PASS: isolation and scoped toolchain verified.')
+    for verdict,desc in (('checking','stopped while checking'),('failed','failed')):
+        for slug,stage in PREFLIGHT.items():
+            if data==f'isolated-stock-preflight={verdict}:{slug}\n'.encode('ascii'):
+                return (66,f'Container preflight {desc}: {stage}.')
+    return (66,'Container preflight: missing or invalid fixed-enum diagnostic.')
+
 
 def need(ok):
     if not ok:
@@ -92,7 +121,12 @@ def render(data):
 if __name__=='__main__':
     try:
         need(len(sys.argv)==3)
-        if sys.argv[1]=='marker':need(safe_read(sys.argv[2],'preflight.txt',128)==b'isolated-stock-preflight=pass\n')
+        if sys.argv[1]=='marker':
+            try:
+                report=marker_result(safe_read(sys.argv[2],'preflight.txt',128))
+            except (ValueError,OSError):
+                report=(66,'Container preflight: missing or invalid fixed-enum diagnostic.')
+            print(report[1]); raise SystemExit(report[0])
         elif sys.argv[1]=='summary':print(render(safe_read(sys.argv[2],'run.jsonl',LIMIT)))
         else:need(False)
     except (ValueError, OSError, TypeError, KeyError, UnicodeError):
