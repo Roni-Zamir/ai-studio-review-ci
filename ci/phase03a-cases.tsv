@@ -1,0 +1,16 @@
+stock_id	file_and_full_title
+a3f3bf574bfb61fe3f16-db9125d57a7629644c1f	present-advance.spec.cjs › a slide without advanceMs stays until the presenter moves
+a3f3bf574bfb61fe3f16-6b983aec72cc67c0411f	present-advance.spec.cjs › an unrevealed click step holds the advance; once revealed the slide advances
+a3f3bf574bfb61fe3f16-76c9105b4864a4a32eb3	present-advance.spec.cjs › open notes pause the countdown; closing them resumes it
+a3f3bf574bfb61fe3f16-5cad990db0ec6e1d8246	present-advance.spec.cjs › slides advance by themselves, then stop on the last slide (no loop)
+9d37dc82a83a6bfe12ab-4e0fca3c28244a93ecb9	present-delivery-keys.spec.cjs › B and . toggle a black screen with an announcement
+9d37dc82a83a6bfe12ab-0ca2066a37572c388e1c	present-delivery-keys.spec.cjs › Enter advances while the presentation has focus
+9d37dc82a83a6bfe12ab-5fe6012b3a3763280175	present-delivery-keys.spec.cjs › W and , toggle a white screen and navigation clears the blank
+9d37dc82a83a6bfe12ab-3bd290d70b56157a077f	present-delivery-keys.spec.cjs › a non-digit key clears the pending number
+9d37dc82a83a6bfe12ab-153af9387823c5e67220	present-delivery-keys.spec.cjs › number then Enter jumps to that slide
+9d37dc82a83a6bfe12ab-03bcfa9b0e2245981512	present-delivery-keys.spec.cjs › the help panel lists the delivery keys
+695a97eb5a2922ffe2f7-b584f0a1f8a6b3913780	present-help.spec.cjs › en: H shows, ? hides, Ctrl+H ignored, arrows still navigate, not focusable
+695a97eb5a2922ffe2f7-a3c34bcd88b2639c6b90	present-help.spec.cjs › focus lifecycle: help takes focus, H returns it to the prior control, hidden help is not in the Tab path, Tab cycles through help
+695a97eb5a2922ffe2f7-46a2c1d1c0d53a1e8fb9	present-help.spec.cjs › focus: close button stays reachable and click on panel does not navigate; help state does not leak into next Present
+695a97eb5a2922ffe2f7-5c979af639eb9d1a33fe	present-help.spec.cjs › he: help text is Hebrew
+695a97eb5a2922ffe2f7-0fec5290ed3a1f80c3e0	present-help.spec.cjs › short viewport: help is keyboard-scrollable and Esc still closes
