@@ -1,0 +1,20 @@
+stock_id	file_and_full_title
+be924cf295a97170b277-f643376c99028d0e2902	canvas-a11y.spec.cjs › selection and multi-selection announce through aria-selected
+be924cf295a97170b277-3c176e53a1fe9c9da389	canvas-a11y.spec.cjs › the canvas is a multiselectable listbox and objects are labelled options
+be924cf295a97170b277-cc76c8fe348c7c2023e1	canvas-a11y.spec.cjs › the canvas label follows the language switch
+56bab08a7adf86d020ac-aff27215a11fced283e4	geometry-announce.spec.cjs › arrow-key nudge announces the new position
+56bab08a7adf86d020ac-a0b12a4e0ab8fffefb4e	geometry-announce.spec.cjs › layer ordering announces the new depth, and only on change
+56bab08a7adf86d020ac-f5cbca544b61fe2e6745	geometry-announce.spec.cjs › multi-object moves announce a count, and repeats still update the region
+56bab08a7adf86d020ac-73e553ba39117bfdf25e	geometry-announce.spec.cjs › pointer drag announces the final position
+56bab08a7adf86d020ac-1510eb12a0a8a04d9e54	geometry-announce.spec.cjs › region exists, hidden, and polite
+56bab08a7adf86d020ac-3f8c2ca58796acdacd4a	geometry-announce.spec.cjs › resize announces the final size
+0f8ad5e419d4db3e4ac4-a4dbc99ed0f8cce6a08a	ops-announce.spec.cjs › announcements follow the UI language
+0f8ad5e419d4db3e4ac4-84008e3a140086d276f1	ops-announce.spec.cjs › delete announces the count
+0f8ad5e419d4db3e4ac4-5198dfd279b493e4df72	ops-announce.spec.cjs › duplicate announces the count
+0f8ad5e419d4db3e4ac4-6d64f7aa953466d46d7e	ops-announce.spec.cjs › paste announces the count
+f0c525e989a285e52778-9147defd12f5ee9c259c	repair-notice-layout.spec.cjs › notice covers no control en 1024x700, long notice stays bounded
+f0c525e989a285e52778-df39a1f9e0f5fe3392f7	repair-notice-layout.spec.cjs › notice covers no control en 1400x900, long notice stays bounded
+f0c525e989a285e52778-052511d016168f468a5f	repair-notice-layout.spec.cjs › notice covers no control he 1024x700, long notice stays bounded
+f0c525e989a285e52778-e084667935a62cfe3e3d	repair-notice-layout.spec.cjs › notice covers no control he 1400x900, long notice stays bounded
+1aada4a3f290bcbee9a5-595591c1fd088147a860	ui-chrome-labels-locale.spec.cjs › chrome labels en
+1aada4a3f290bcbee9a5-e9f1a5deff7cdbe97f09	ui-chrome-labels-locale.spec.cjs › chrome labels he
