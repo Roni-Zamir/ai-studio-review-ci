@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { showLayoutPanel } = require('./visible-layout-route.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -19,12 +20,14 @@ for (const entry of manifest.benchmarks) {
     });
     await expect(page.locator('#deckTitle')).toHaveValue(deck.title);
     await expect(page.locator('#slideList .slide-item')).toHaveCount(12);
+    await showLayoutPanel(page, 'tools');
     await page.locator('#qualityBtn').click();
     await expect(page.locator('.quality-summary')).toContainText('12');
     const critical = await page.locator('.quality-issue.severity-error, .quality-issue.severity-warning').allTextContents();
     expect(critical, `${entry.id} quality audit should not report clipping/contrast/overlap`).toEqual([]);
     await page.keyboard.press('Escape');
     await expect(page.locator('#modalRoot')).toBeEmpty();
+    await showLayoutPanel(page, 'slides');
     const folder = path.join(screenshotDir, entry.id);
     fs.mkdirSync(folder, {recursive:true});
     for (let index = 0; index < deck.slides.length; index++) {
