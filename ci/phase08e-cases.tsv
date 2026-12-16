@@ -1,0 +1,8 @@
+stock_id	file_and_full_title
+16bb44af28ad1a4811b7-eb2758d4566408123db9	align-to-slide.spec.cjs › single object: centre, right, bottom align to the slide; one undo restores; text is Hebrew
+16bb44af28ad1a4811b7-38f85c3771aacb222479	align-to-slide.spec.cjs › rotated object aligns by its visual bounds
+16bb44af28ad1a4811b7-6b190cbabb661be8a71e	align-to-slide.spec.cjs › multiple objects each align to the slide, not to each other
+16bb44af28ad1a4811b7-947b5b12a7efe89dc832	align-to-slide.spec.cjs › 4:3 deck centres on 960
+f0045b6daf8c50b08682-539134f13e077e87fc28	inspector-exit.spec.cjs › choosing an exit shows start, delay and duration with click as the default; none removes them
+f0045b6daf8c50b08682-b1670a8ffc1082f5b8a2	inspector-exit.spec.cjs › values clamp, a kind change keeps them, start can be automatic, and each edit is one undo step
+f0045b6daf8c50b08682-98ae6829e944f640a577	inspector-exit.spec.cjs › entrance-only kinds are not offered for an exit, and the entrance control is unchanged
