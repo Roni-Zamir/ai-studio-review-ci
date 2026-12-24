@@ -336,6 +336,48 @@ async function exercise(id,lang,width,height,setup,notes){
   } else throw Error(`No coverage for ${id}`);
 }
 
+const chromeStartupFailed=Symbol('Chrome startup failed');
+function startupDiagnostic(){
+  const stderr=Buffer.alloc(4096);
+  const pipeCodes=['ECONNRESET','EPIPE','ERR_STREAM_DESTROYED','ERR_STREAM_PREMATURE_CLOSE','ECONNABORTED','ENOTCONN'];
+  const signals=['SIGABRT','SIGBUS','SIGFPE','SIGHUP','SIGILL','SIGINT','SIGKILL','SIGQUIT','SIGSEGV','SIGSYS','SIGTERM','SIGTRAP','SIGXCPU'];
+  let captured=0,truncated=false,stderrReadError=false,pipeError=null,phase='before-launch',active=true;
+  return {
+    mark(completed){phase=completed;},
+    observe(child){
+      phase='launch-requested';
+      if(!child.stderr)stderrReadError=true;
+      else {
+        child.stderr.on('data',chunk=>{
+          if(!active)return;
+          const count=Math.min(chunk.length,stderr.length-captured);
+          if(count)chunk.copy(stderr,captured,0,count);
+          captured+=count;
+          if(count<chunk.length)truncated=true;
+        });
+        child.stderr.on('error',()=>{if(active)stderrReadError=true;});
+      }
+      child.stdio[3]?.on('error',e=>{if(active&&pipeError===null)pipeError=pipeCodes.includes(e?.code)?e.code:'OTHER';});
+    },
+    stop(){active=false;stderr.fill(0);},
+    fail(child){
+      const sample=stderr.subarray(0,captured).toString('utf8');
+      const category=!captured?'none':
+        /(?:failed to (?:move to|create) (?:a |the |new )?(?:(?:user|pid|network) )?namespace|no usable sandbox|(?:namespace|sandbox)[^\r\n]{0,100}(?:operation not permitted|permission denied))/i.test(sample)?'namespace-or-sandbox-message':
+        /(?:received signal (?:4|6|7|11|31)\b|segmentation fault|illegal instruction|bus error|trace\/breakpoint trap)/i.test(sample)?'crash-message':
+        /(?:out of memory|cannot allocate memory|no space left on device|resource temporarily unavailable)/i.test(sample)?'resource-message':'unclassified';
+      const rawCode=child?.exitCode,rawSignal=child?.signalCode;
+      const code=Number.isInteger(rawCode)&&rawCode>=0&&rawCode<=255?rawCode:null;
+      const signal=rawSignal==null?null:signals.includes(rawSignal)?rawSignal:'OTHER';
+      const state=signal!==null?'signal':code!==null?'exit':!child?'no-child':Number.isInteger(child.pid)&&child.pid>0?'exit-not-observed':'pid-not-observed';
+      this.stop();
+      emit({kind:'chrome-startup-failure',phase,pipeError,process:{state,code:state==='exit'?code:null,signal},
+        stderr:{category,bytes:captured,truncated,readError:stderrReadError},cleanup:'not-started'});
+      return chromeStartupFailed;
+    },
+  };
+}
+
 async function main(){
   const {accessSync,constants,readdirSync}=await import('node:fs');
   const {networkInterfaces}=await import('node:os');
@@ -380,10 +422,16 @@ async function main(){
   assert.deepEqual([realpathSync(chrome.path),digest(readFileSync(chrome.path))],[chrome.path,chrome.sha]);
   assert.equal(execFileSync(chrome.path,['--version'],{encoding:'utf8',timeout:6000}).trim(),`Google Chrome for Testing ${chrome.version}`);
   const args=['--headless=new','--remote-debugging-pipe','--no-startup-window','--disable-extensions','--user-data-dir=/tmp/chrome','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--disable-sync','--no-proxy-server'];
-  const child=spawn(chrome.path,args,{stdio:['ignore','ignore','ignore','pipe','pipe']});
-  const pipe=new Pipe(child), contexts=[];let pass=0,fail=0;
+  const diagnostic=startupDiagnostic();
+  let child;
+  try { child=spawn(chrome.path,args,{stdio:['ignore','ignore','pipe','pipe','pipe']}); }
+  catch { throw diagnostic.fail(); }
+  let startup=true;
   try{
+    diagnostic.observe(child);
+    const pipe=new Pipe(child), contexts=[];let pass=0,fail=0;
     const version=await pipe.send('Browser.getVersion');assert.equal(version.product,`Chrome/${chrome.version}`);
+    diagnostic.mark('version-checked');
     const browserPid=child.pid;
     const processes=async()=>{
       const rows=(await pipe.send('SystemInfo.getProcessInfo')).processInfo;
@@ -395,14 +443,19 @@ async function main(){
     assert.deepEqual((await processes()).filter(p=>p.type==='renderer'),[],'unexpected renderer before dedicated target');
     const pageTargets=async()=>(await pipe.send('Target.getTargets')).targetInfos.filter(t=>['page','background_page','webview','iframe'].includes(t.type));
     assert.deepEqual(await pageTargets(),[],'unexpected pre-attestation page');
+    diagnostic.mark('browser-identity-checked');
     const {browserContextId:attestationContext}=await pipe.send('Target.createBrowserContext');
+    diagnostic.mark('context-created');
     const {targetId:sandboxID}=await pipe.send('Target.createTarget',{url:'chrome://sandbox',browserContextId:attestationContext});
+    diagnostic.mark('sandbox-target-created');
     const {sessionId:sandboxSession}=await pipe.send('Target.attachToTarget',{targetId:sandboxID,flatten:true});
+    diagnostic.mark('sandbox-session-attached');
     const sandbox=pageAPI(pipe,sandboxSession);
     const proof=await waitFor(()=>sandbox.ev(()=>{
       const t=document.body?.innerText??'';
       return location.href==='chrome://sandbox/'&&/Layer 1 Sandbox\s+Namespace/i.test(t)&&/PID namespaces\s+Yes/i.test(t)&&/Network namespaces\s+Yes/i.test(t)&&/Seccomp-BPF sandbox\s+Yes/i.test(t)?{layer1:'Namespace',pid:'Yes',network:'Yes',seccompBpf:'Yes'}:null;
     }),'strict Chromium sandbox attestation');
+    diagnostic.mark('sandbox-page-checked');
     const pages=await pageTargets();
     assert.equal(pages.length,1);assert.deepEqual([pages[0].targetId,pages[0].browserContextId,pages[0].url],[sandboxID,attestationContext,'chrome://sandbox/']);
     const renderers=(await processes()).filter(p=>p.type==='renderer');
@@ -422,7 +475,10 @@ async function main(){
       return {pid,pidChain:chain,seccompMode:number(body,'Seccomp'),seccompFilters:number(body,'Seccomp_filters'),capEff:field(body,'CapEff'),noNewPrivs:number(body,'NoNewPrivs')};
     };
     const proc={outer:procEvidence(outer,process.pid),renderer:procEvidence(renderer,rendererPid)};
+    diagnostic.mark('renderer-checked');
     await pipe.send('Target.disposeBrowserContext',{browserContextId:attestationContext});
+    startup=false;
+    diagnostic.stop();
     emit({kind:'run',schema:1,repoID:process.env.REPO_ID,run:process.env.RUN_ID,attempt:1,reviewed:process.env.REVIEW_SHA,tree:process.env.REVIEW_TREE,inputs:hashes,image,node,chrome:{...chrome,product:version.product},isolation:{net:'new, lo-only',ipc:'private',root:'read-only',fixture:'read-only',uid:process.getuid(),outerFilters,rendererFilters,rendererPid,browserPid,rendererNamespaceDepth:pidChain(renderer).length,outerNamespaceDepth:pidChain(outer).length,proof,proc}});
     await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
     origin=`http://127.0.0.1:${server.address().port}`;
@@ -451,8 +507,11 @@ async function main(){
       catch(e){fail++;emit({kind:'case',id,lang,verdict:'FAIL',reason:String(e.message),notes});}
     }
     emit({kind:'totals',expected:12,pass,fail,unexpected});assert.equal(pass,12);assert.equal(fail,0);assert.deepEqual(unexpected,[]);
+  }catch(error){
+    if(startup)throw diagnostic.fail(child);
+    throw error;
   }finally{
     child.kill();server.closeAllConnections();server.close();
   }
 }
-main().catch(e=>{emit({kind:'fatal',reason:e.message});process.exitCode=1;});
+main().catch(e=>{if(e!==chromeStartupFailed)emit({kind:'fatal',reason:e.message});process.exitCode=1;});

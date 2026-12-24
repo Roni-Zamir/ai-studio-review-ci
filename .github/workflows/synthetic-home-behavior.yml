@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 8
     env:
       REVIEW_SHA: ${{ inputs.reviewed_sha }}
-      PIN_REPLAY: da2f322d96463424792258bef87f15a4af328e0a991bbc4151bd32aebfe1c577
+      PIN_REPLAY: 1a6b2fb2083f635f58496ae3d98a1c5101b3ec819aad2ad0e89d12613805bec8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -204,6 +204,30 @@ jobs:
           }, 'Invalid effective AppArmor prelude'
           assert not any(row.get('kind') in ('apparmor','apparmor-failure') for row in rows), 'Duplicate AppArmor prelude'
           if int(rc):
+              startup = [row for row in rows if row.get('kind') == 'chrome-startup-failure']
+              if startup:
+                  assert len(rows) == 1 and int(rc) == 1, 'Unexpected startup diagnostic framing'
+                  (row,) = startup
+                  assert set(row) == {'kind','phase','pipeError','process','stderr','cleanup'} and row['cleanup'] == 'not-started'
+                  assert row['phase'] in ('before-launch','launch-requested','version-checked','browser-identity-checked','context-created','sandbox-target-created','sandbox-session-attached','sandbox-page-checked','renderer-checked')
+                  assert row['pipeError'] in (None,'ECONNRESET','EPIPE','ERR_STREAM_DESTROYED','ERR_STREAM_PREMATURE_CLOSE','ECONNABORTED','ENOTCONN','OTHER')
+                  proc, stderr = row['process'], row['stderr']
+                  assert type(proc) is dict and set(proc) == {'state','code','signal'}
+                  state, code, signal = proc['state'], proc['code'], proc['signal']
+                  if state == 'exit':
+                      assert type(code) is int and 0 <= code <= 255 and signal is None
+                  elif state == 'signal':
+                      assert code is None and signal in ('SIGABRT','SIGBUS','SIGFPE','SIGHUP','SIGILL','SIGINT','SIGKILL','SIGQUIT','SIGSEGV','SIGSYS','SIGTERM','SIGTRAP','SIGXCPU','OTHER')
+                  else:
+                      assert state in ('no-child','pid-not-observed','exit-not-observed') and code is None and signal is None
+                  assert type(stderr) is dict and set(stderr) == {'category','bytes','truncated','readError'}
+                  assert type(stderr['bytes']) is int and 0 <= stderr['bytes'] <= 4096
+                  assert type(stderr['truncated']) is bool and (not stderr['truncated'] or stderr['bytes'] == 4096)
+                  assert type(stderr['readError']) is bool
+                  assert stderr['category'] in ('none','unclassified','namespace-or-sandbox-message','crash-message','resource-message')
+                  assert (stderr['category'] == 'none') == (stderr['bytes'] == 0)
+                  print(json.dumps(row, separators=(',',':')))
+                  raise SystemExit('Chrome startup failed before fixture execution; no qualification')
               for row in rows:
                   assert isinstance(row, dict)
                   if row.get('kind') in ('run','case','totals','fatal'):
