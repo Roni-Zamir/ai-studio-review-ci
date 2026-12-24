@@ -52,7 +52,7 @@ jobs:
             printf '%s\n' \
               '538e6d9b70bc0bd5aae274a923ae9b33c41736e894cbe4e0bc2388ea043ee460  cases.json' \
               '9c103dfee3bca9b4af1a209b2c18fc07fd9e4484e8aabe5f2e2fcc012d12f216  fixture.html' \
-              'f45a99954001997a34a5b5b62c331793eca227243896db85877c373e5039c52c  fixture-check.py' | sha256sum --check --strict
+              '4ba190204b7389071db22cd8f308a2abb7414c4222206efd9f83860233079b00  fixture-check.py' | sha256sum --check --strict
           )
           chmod 0555 "$staged"
           image='docker.io/library/python@sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10'

@@ -3,7 +3,6 @@ import hashlib
 import json
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 
 here = Path(__file__).resolve().parent
 fixture = here / 'fixture.html'
@@ -64,9 +63,10 @@ check('nav' in parser.ids['test-drawer-help'][2] and 'main' in parser.ids['test-
 obj = json.loads(catalog.read_text(encoding='ascii'))
 check(set(obj) == {'subject', 'cases'} and obj['subject'] == 'synthetic Home Help only', 'catalog boundary')
 cases = obj['cases']
-check(len(cases) == 6 and len({row['id'] for row in cases}) == 6, 'six distinct criteria')
+expected_ids = {'narrow-start', 'end-lane', 'desktop-gutter', 'modal-ownership', 'drawer-resize', 'reentry'}
+check(len(cases) == 6 and {row['id'] for row in cases} == expected_ids, 'six exact criteria')
 for row in cases:
-    check(set(row) == {'id', 'viewport', 'locales', 'check'} and re.fullmatch('[a-z]+(?:-[a-z]+)+', row['id']), 'catalog row shape')
+    check(set(row) == {'id', 'viewport', 'locales', 'check'}, 'catalog row shape')
     check(len(row['viewport']) == 2 and all(type(n) is int and 200 <= n <= 1920 for n in row['viewport']), 'catalog viewport data')
     check(row['locales'] == ['en', 'he'] and isinstance(row['check'], str) and row['check'].strip(), 'catalog locale and criteria')
 print('PASS: synthetic fixture pins, static markup, labels, ownership markers and six catalog rows. No browser cases ran.')
