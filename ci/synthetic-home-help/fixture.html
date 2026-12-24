@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Home Help fixture</title>
+<header id="test-header">
+  <button type="button" id="test-menu">Menu</button>
+  <button type="button" id="test-desktop-help">Help</button>
+</header>
+<nav hidden id="test-drawer" aria-label="Fixture menu">
+  <button type="button" id="test-drawer-help">Help</button>
+</nav>
+<main id="test-home">
+  <h1>Sample workspace</h1>
+  <button type="button" id="test-primary">Start a sample</button>
+  <section aria-labelledby="test-gallery-heading">
+    <h2 id="test-gallery-heading">Example items</h2>
+    <p>Example A</p><p>Example B</p>
+  </section>
+  <div id="test-end-lane"><button type="button" id="test-float" hidden>Help</button></div>
+</main>
+<dialog id="test-dialog" aria-labelledby="test-help-heading">
+  <h2 id="test-help-heading">Help with this sample</h2>
+  <details><summary>How do I start?</summary><p>Choose Start a sample.</p></details>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</html>

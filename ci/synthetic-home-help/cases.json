@@ -1,0 +1,11 @@
+{
+  "subject": "synthetic Home Help only",
+  "cases": [
+    {"id": "narrow-start", "viewport": [320, 640], "locales": ["en", "he"], "check": "Menu Help is reachable without covering Start or selecting dock navigation."},
+    {"id": "end-lane", "viewport": [390, 680], "locales": ["en", "he"], "check": "A visible Help control fits after the examples and a hidden control is neither focusable nor exposed."},
+    {"id": "desktop-gutter", "viewport": [1440, 900], "locales": ["en", "he"], "check": "Only a measured empty gutter can hold a floating Help control."},
+    {"id": "modal-ownership", "viewport": [390, 680], "locales": ["en", "he"], "check": "Pointer and keyboard open the same modal. Focus stays inside; the first Escape closes Help, and focus returns to the visible opener."},
+    {"id": "drawer-resize", "viewport": [760, 760], "locales": ["en", "he"], "check": "Resize to 761 pixels while Help is open, then close. Do not focus a hidden control or change ordinary drawer behavior."},
+    {"id": "reentry", "viewport": [1024, 768], "locales": ["en", "he"], "check": "Navigation, locale change, and back or forward cannot restore a stale open modal or reuse stale focus."}
+  ]
+}
