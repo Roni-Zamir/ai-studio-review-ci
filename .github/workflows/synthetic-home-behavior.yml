@@ -1,0 +1,188 @@
+name: synthetic Home Help behavior
+'on':
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Reviewed public main commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: synthetic-home-behavior
+  cancel-in-progress: false
+jobs:
+  home-behavior:
+    if: >-
+      github.repository == 'Roni-Zamir/ai-studio-review-ci' &&
+      github.event.repository.private == false &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      inputs.reviewed_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      REVIEW_SHA: ${{ inputs.reviewed_sha }}
+      PIN_REPLAY: da2f322d96463424792258bef87f15a4af328e0a991bbc4151bd32aebfe1c577
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Pin six paths and run the isolated synthetic browser replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$GITHUB_REPOSITORY" == 'Roni-Zamir/ai-studio-review-ci' && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 && "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$REVIEW_SHA" =~ ^[a-f0-9]{40}$ && "$REVIEW_SHA" == "$GITHUB_SHA" && "$(git rev-parse HEAD)" == "$REVIEW_SHA" ]]
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1]))["repository"]; assert r["id"] == 1499324423 and r["full_name"] == "Roni-Zamir/ai-studio-review-ci" and r["private"] is False' "$GITHUB_EVENT_PATH"
+          expected=$(printf '%s\n' \
+            .github/workflows/synthetic-fixture-smoke.yml \
+            .github/workflows/synthetic-home-behavior.yml \
+            ci/synthetic-home-help/cases.json \
+            ci/synthetic-home-help/fixture-check.py \
+            ci/synthetic-home-help/fixture.html \
+            ci/synthetic-home-help/replay.mjs)
+          [[ "$(git ls-files)" == "$expected" ]]
+          [[ "$(git ls-files --stage | cut -d' ' -f1 | sort -u)" == 100644 ]]
+          git diff-index --quiet HEAD --
+          while IFS= read -r path; do test -f "$path" && test ! -L "$path"; done <<< "$expected"
+          if git config --local --name-only --get-regexp '^http\..*\.extraheader$'; then
+            printf '%s\n' 'Checkout left a credential-bearing local git setting' >&2
+            exit 1
+          fi
+          repo_tree=$(git rev-parse HEAD^{tree})
+          parent_net=$(readlink /proc/self/ns/net)
+          parent_ipc=$(readlink /proc/self/ns/ipc)
+          parent_mnt=$(readlink /proc/self/ns/mnt)
+          image_manifest='sha256:ee15712262f017b8157421b212b12099146645f44b1bc5c0514cbbe6a229b1d0'
+          image_config='sha256:a0d7b2b49ffa0e99787a00b7ec2af46eca58020082713f002ca9f0f1cfd1a017'
+          image="mcr.microsoft.com/playwright@$image_manifest"
+          [[ "$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')" == linux/amd64 ]]
+          security=$(docker info --format '{{json .SecurityOptions}}')
+          python3 -c 'import json,sys; s=json.loads(sys.argv[1]); assert "name=seccomp,profile=builtin" in s' "$security"
+          docker pull --platform linux/amd64 "$image"
+          [[ "$(docker image inspect --format '{{.Id}}|{{.Os}}|{{.Architecture}}' "$image")" == "$image_config|linux|amd64" ]]
+          docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx -- "$image"
+          work=$(mktemp -d "$RUNNER_TEMP/synthetic-home-oci.XXXXXX")
+          stage="$work/fixture"
+          mkdir "$stage"
+          cid=''
+          cleanup() {
+            if [[ "$cid" =~ ^[a-f0-9]{64}$ ]]; then docker rm -f "$cid"; fi
+            chmod u+w -- "$stage"
+            rm -rf -- "$work"
+          }
+          trap cleanup EXIT
+          for path in cases.json fixture.html replay.mjs; do
+            install -m 0444 "ci/synthetic-home-help/$path" "$stage/$path"
+          done
+          (
+            cd "$stage"
+            printf '%s\n' \
+              '538e6d9b70bc0bd5aae274a923ae9b33c41736e894cbe4e0bc2388ea043ee460  cases.json' \
+              '9c103dfee3bca9b4af1a209b2c18fc07fd9e4484e8aabe5f2e2fcc012d12f216  fixture.html' \
+              "$PIN_REPLAY  replay.mjs" | sha256sum --check --strict
+          )
+          chmod 0555 "$stage"
+          scratch='rw,nosuid,nodev,noexec,mode=0700,uid=1000,gid=1000,size=268435456'
+          cmd=(-i PATH=/usr/bin:/usr/sbin LANG=C.UTF-8 HOME=/tmp TMPDIR=/tmp
+            "REVIEW_SHA=$REVIEW_SHA" "REVIEW_TREE=$repo_tree" "RUN_ID=$GITHUB_RUN_ID" RUN_ATTEMPT=1 REPO_ID=1499324423
+            "PIN_REPLAY=$PIN_REPLAY" "PARENT_NET=$parent_net" "PARENT_IPC=$parent_ipc" "PARENT_MNT=$parent_mnt"
+            "IMAGE_MANIFEST=$image_manifest" "IMAGE_CONFIG=$image_config" /usr/bin/node /fixture/replay.mjs)
+          cid=$(docker create --pull never --platform linux/amd64 --network none --ipc private --cgroupns private \
+            --read-only --cap-drop ALL --security-opt no-new-privileges=true --user 1000:1000 \
+            --pids-limit 256 --shm-size 192m --memory 2g --memory-swap 2g --cpus 2 \
+            --tmpfs "/tmp:$scratch" --mount "type=bind,src=$stage,dst=/fixture,readonly,bind-propagation=rprivate" \
+            --workdir /fixture --entrypoint /usr/bin/env "$image" "${cmd[@]}")
+          [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
+          docker inspect "$cid" > "$work/inspect.json"
+          python3 - "$work/inspect.json" "$cid" "$stage" "$image" "$image_config" "$scratch" "$security" "${cmd[@]}" <<'PY'
+          import json, sys
+          f, cid, stage, image, config, tmp, security, *cmd = sys.argv[1:]
+          (r,) = json.load(open(f))
+          c, h = r['Config'], r['HostConfig']
+          assert r['Id'] == cid and r['Image'] == config and r['State']['Status'] == 'created'
+          assert c['Image'] == image and c['User'] == '1000:1000'
+          assert c['Entrypoint'] == ['/usr/bin/env'] and c['Cmd'] == cmd and c['WorkingDir'] == '/fixture'
+          assert set(c['Env']) == {'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin','LANG=C.UTF-8','LC_ALL=C.UTF-8','PLAYWRIGHT_BROWSERS_PATH=/ms-playwright'}
+          assert c.get('Volumes') in (None, {}) and c.get('ExposedPorts') in (None, {})
+          assert h['ReadonlyRootfs'] is True and h['Privileged'] is False and h['CapDrop'] == ['ALL']
+          assert h['SecurityOpt'] == ['no-new-privileges=true'] and h['Runtime'] == 'runc'
+          if 'name=apparmor' in json.loads(security):
+              assert r['AppArmorProfile'] == 'docker-default'
+          assert h['IpcMode'] == 'private' and h['NetworkMode'] == 'none' and h['CgroupnsMode'] == 'private'
+          assert h['PidMode'] == '' and h['UTSMode'] == '' and h['UsernsMode'] == ''
+          assert not any(h.get(k) for k in ('CapAdd','Binds','Devices','DeviceRequests','ExtraHosts','PortBindings','PublishAllPorts','VolumesFrom','Links','GroupAdd','Sysctls'))
+          assert h['PidsLimit'] == 256 and h['ShmSize'] == 192*1024*1024 and h['Memory'] == h['MemorySwap'] == 2*1024**3 and h['NanoCpus'] == 2_000_000_000
+          assert set(h['Tmpfs']) == {'/tmp'} and set(h['Tmpfs']['/tmp'].split(',')) == set(tmp.split(','))
+          binds = [m for m in r['Mounts'] if m['Type'] == 'bind']
+          assert len(binds) == 1 and (binds[0]['Source'],binds[0]['Destination'],binds[0]['RW'],binds[0]['Propagation']) == (stage,'/fixture',False,'rprivate')
+          assert all(m['Type']=='bind' or (m['Type']=='tmpfs' and m['Destination']=='/tmp') for m in r['Mounts'])
+          assert set(r['NetworkSettings']['Networks'] or {}) <= {'none'}
+          print('Pre-start OCI inspection: exact image, non-root, default seccomp, private IPC, loopback-only network, read-only root and one read-only fixture mount.')
+          PY
+          rc=0
+          timeout --kill-after=5s 240s docker start --attach "$cid" > "$work/replay.jsonl" 2>&1 || rc=$?
+          [[ "$(docker inspect --format '{{.State.Status}}' "$cid")" == exited ]]
+          [[ "$(docker inspect --format '{{.State.ExitCode}}' "$cid")" == "$rc" ]]
+          python3 - "$work/replay.jsonl" "$rc" "$REVIEW_SHA" "$repo_tree" "$GITHUB_RUN_ID" "$image_manifest" "$image_config" "$PIN_REPLAY" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path, rc, sha, tree, run, manifest, config, replay = sys.argv[1:]
+          f = Path(path)
+          assert f.stat().st_size <= 4*1024*1024, 'Unexpected replay output size'
+          try:
+              rows = [json.loads(row) for row in f.read_text().splitlines()]
+          except (ValueError, UnicodeDecodeError):
+              raise SystemExit('OCI start or output failed; no usable browser receipt')
+          if int(rc):
+              for row in rows:
+                  assert isinstance(row, dict)
+                  if row.get('kind') in ('run','case','totals','fatal'):
+                      print(json.dumps(row, ensure_ascii=False, separators=(',',':')))
+              raise SystemExit('Strict OCI sandbox preflight or replay failed; no qualification')
+          assert len(rows) == 14 and all(isinstance(row, dict) for row in rows)
+          head, *tests, tail = rows
+          assert (head['kind'],head['reviewed'],head['tree'],head['run'],head['attempt'],head['repoID']) == ('run',sha,tree,run,1,'1499324423')
+          assert head['image'] == {'platform':'linux/amd64','manifest':manifest,'config':config}
+          assert head['inputs']['replay.mjs'] == replay
+          assert head['isolation']['proof'] == {'layer1':'Namespace','pid':'Yes','network':'Yes','seccompBpf':'Yes'}
+          assert head['isolation']['rendererFilters'] > head['isolation']['outerFilters']
+          iso = head['isolation']
+          assert iso['rendererNamespaceDepth'] > iso['outerNamespaceDepth']
+          assert set(iso['proc']) == {'outer','renderer'}
+          outer, renderer = iso['proc']['outer'], iso['proc']['renderer']
+          for proc in (outer, renderer):
+              assert set(proc) == {'pid','pidChain','seccompMode','seccompFilters','capEff','noNewPrivs'}
+              assert type(proc['pid']) is int and proc['pid'] > 0
+              chain = proc['pidChain']
+              assert isinstance(chain, list) and chain and chain[0] == str(proc['pid'])
+              assert all(isinstance(n, str) and n.isascii() and n.isdecimal() and n[0] != '0' for n in chain)
+              assert type(proc['seccompMode']) is int and proc['seccompMode'] == 2
+              assert type(proc['noNewPrivs']) is int and proc['noNewPrivs'] == 1
+              assert type(proc['seccompFilters']) is int and proc['seccompFilters'] >= 1
+              assert isinstance(proc['capEff'], str) and set(proc['capEff']) == {'0'}
+          assert type(iso['browserPid']) is int and iso['browserPid'] > 0
+          assert len({outer['pid'], renderer['pid'], iso['browserPid']}) == 3 and renderer['pid'] == iso['rendererPid']
+          assert len(renderer['pidChain']) == iso['rendererNamespaceDepth'] > len(outer['pidChain']) == iso['outerNamespaceDepth']
+          assert renderer['seccompFilters'] == iso['rendererFilters'] > outer['seccompFilters'] == iso['outerFilters']
+          required = {
+            'narrow-start': {'keyboard-open','returned-primary','first-view:float-ax'},
+            'end-lane': {'end-lane-clear','visible-owner-transfer','past-lane:float-ax'},
+            'desktop-gutter': {'gutter-clear','gutter-collision','blocked-gutter:float-ax','blocked-input'},
+            'modal-ownership': {'modal-ax','native-focus-cycle','first-escape','second-escape','height-240','height-300','height-359','height-360'},
+            'drawer-resize': {'help-resize-761','help-close-761','ordinary-760:true','ordinary-761:true','ordinary-760:false','ordinary-761:false'},
+            'reentry': {'history-back','history-forward','locale-change','translated-modal'},
+          }
+          assert [(r['id'],r['lang']) for r in tests] == [(k,l) for k in required for l in ('en','he')]
+          for row in tests:
+              assert row['kind'] == 'case' and row['verdict'] == 'PASS'
+              assert required[row['id']] <= {n['label'] for n in row['notes']}
+          assert tail == {'kind':'totals','expected':12,'pass':12,'fail':0,'unexpected':[]}
+          for row in rows:
+              print(json.dumps(row, ensure_ascii=False, separators=(',',':')))
+          PY

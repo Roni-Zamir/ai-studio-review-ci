@@ -38,8 +38,14 @@ jobs:
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]]
           [[ "$REVIEW_SHA" =~ ^[a-f0-9]{40}$ && "$REVIEW_SHA" == "$GITHUB_SHA" && "$(git rev-parse HEAD)" == "$REVIEW_SHA" ]]
           python3 -c 'import json,sys; r=json.load(open(sys.argv[1]))["repository"]; assert r["id"] == 1499324423 and r["full_name"] == "Roni-Zamir/ai-studio-review-ci" and r["private"] is False' "$GITHUB_EVENT_PATH"
-          test "$(git ls-files | wc -l)" -eq 4
-          test -f .github/workflows/synthetic-fixture-smoke.yml
+          expected=$(printf '%s\n' \
+            .github/workflows/synthetic-fixture-smoke.yml \
+            .github/workflows/synthetic-home-behavior.yml \
+            ci/synthetic-home-help/cases.json \
+            ci/synthetic-home-help/fixture-check.py \
+            ci/synthetic-home-help/fixture.html \
+            ci/synthetic-home-help/replay.mjs)
+          [[ "$(git ls-files)" == "$expected" ]]
           staged=$(mktemp -d "$RUNNER_TEMP/public-fixture.XXXXXX")
           trap 'chmod u+w -- "$staged"; rm -rf -- "$staged"' EXIT
           for path in cases.json fixture.html fixture-check.py; do
