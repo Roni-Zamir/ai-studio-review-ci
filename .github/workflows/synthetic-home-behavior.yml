@@ -89,19 +89,48 @@ jobs:
           )
           chmod 0555 "$stage"
           scratch='rw,nosuid,nodev,noexec,mode=0700,uid=1000,gid=1000,size=268435456'
+          pin_bootstrap='5d470666e728b45f2d3c1b2154083af4aa3501bee5f6901ef03781648a99b54c'
+          bootstrap=$(cat <<'BOOTSTRAP'
+          import {readFileSync} from 'node:fs';
+          const policy = 'docker-default (enforce)';
+          const prefix = {kind:'apparmor',repoID:process.env.REPO_ID,attempt:1,
+            run:process.env.RUN_ID,reviewed:process.env.REVIEW_SHA,tree:process.env.REVIEW_TREE,
+            image:{platform:'linux/amd64',manifest:process.env.IMAGE_MANIFEST,config:process.env.IMAGE_CONFIG}};
+          const report = data => process.stdout.write(JSON.stringify(data) + '\n');
+          const seal = process.argv[1];
+          let attr;
+          let failure = process.argv.length === 2 && typeof seal === 'string' && seal.length === 64 && /^[a-f0-9]{64}$/.test(seal) ? '' : 'invalid-bootstrap-argument';
+          if (!failure) {
+            try { attr = readFileSync('/proc/self/attr/current', 'utf8'); }
+            catch { failure = 'kernel-profile-unreadable'; }
+            if (!failure && attr !== policy && attr !== `${policy}\n`) failure = 'kernel-profile-not-enforcing';
+          }
+          if (failure) {
+            report({kind:'apparmor-failure',reason:failure});
+            process.exitCode = 1;
+          } else {
+            report({...prefix,profile:policy,pid:process.pid,bootstrap:seal});
+            try { await import('file:///fixture/replay.mjs'); }
+            catch { report({kind:'fatal',code:'fixture-import-failed'}); process.exitCode = 1; }
+          }
+          BOOTSTRAP
+          )
+          actual_bootstrap=$(printf '%s' "$bootstrap" | sha256sum)
+          [[ "${actual_bootstrap%% *}" == "$pin_bootstrap" ]]
           cmd=(-i PATH=/usr/bin:/usr/sbin LANG=C.UTF-8 HOME=/tmp TMPDIR=/tmp
             "REVIEW_SHA=$REVIEW_SHA" "REVIEW_TREE=$repo_tree" "RUN_ID=$GITHUB_RUN_ID" RUN_ATTEMPT=1 REPO_ID=1499324423
             "PIN_REPLAY=$PIN_REPLAY" "PARENT_NET=$parent_net" "PARENT_IPC=$parent_ipc" "PARENT_MNT=$parent_mnt"
-            "IMAGE_MANIFEST=$image_manifest" "IMAGE_CONFIG=$image_config" /usr/bin/node /fixture/replay.mjs)
+            "IMAGE_MANIFEST=$image_manifest" "IMAGE_CONFIG=$image_config" /usr/bin/node --input-type=module -e "$bootstrap" -- "$pin_bootstrap")
           cid=$(docker create --pull never --platform linux/amd64 --network none --ipc private --cgroupns private \
-            --read-only --cap-drop ALL --security-opt no-new-privileges=true --user 1000:1000 \
+            --read-only --cap-drop ALL --security-opt no-new-privileges=true --security-opt apparmor=docker-default --user 1000:1000 \
             --pids-limit 256 --shm-size 192m --memory 2g --memory-swap 2g --cpus 2 \
             --tmpfs "/tmp:$scratch" --mount "type=bind,src=$stage,dst=/fixture,readonly,bind-propagation=rprivate" \
             --workdir /fixture --entrypoint /usr/bin/env "$image" "${cmd[@]}")
           [[ "$cid" =~ ^[a-f0-9]{64}$ ]]
           docker inspect "$cid" > "$work/inspect.json"
-          python3 - "$work/inspect.json" "$cid" "$stage" "$image" "$image_config" "$scratch" "$security" "${cmd[@]}" <<'PY'
+          python3 -I - "$work/inspect.json" "$cid" "$stage" "$image" "$image_config" "$scratch" "$security" "${cmd[@]}" <<'PY'
           import json, sys
+          if not __debug__: raise SystemExit('OCI assertions are disabled')
           f, cid, stage, image, config, tmp, security, *cmd = sys.argv[1:]
           (r,) = json.load(open(f))
           c, h = r['Config'], r['HostConfig']
@@ -111,9 +140,10 @@ jobs:
           assert set(c['Env']) == {'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin','LANG=C.UTF-8','LC_ALL=C.UTF-8','PLAYWRIGHT_BROWSERS_PATH=/ms-playwright'}
           assert c.get('Volumes') in (None, {}) and c.get('ExposedPorts') in (None, {})
           assert h['ReadonlyRootfs'] is True and h['Privileged'] is False and h['CapDrop'] == ['ALL']
-          assert h['SecurityOpt'] == ['no-new-privileges=true'] and h['Runtime'] == 'runc'
-          if 'name=apparmor' in json.loads(security):
-              assert r['AppArmorProfile'] == 'docker-default'
+          assert h['Runtime'] == 'runc'
+          assert sorted(h['SecurityOpt']) == ['apparmor=docker-default', 'no-new-privileges=true'], 'Unexpected OCI security request'
+          options = json.loads(security)
+          assert all(options.count(x) == 1 for x in ('name=apparmor', 'name=seccomp,profile=builtin')), 'Required daemon AppArmor or builtin seccomp unavailable'
           assert h['IpcMode'] == 'private' and h['NetworkMode'] == 'none' and h['CgroupnsMode'] == 'private'
           assert h['PidMode'] == '' and h['UTSMode'] == '' and h['UsernsMode'] == ''
           assert not any(h.get(k) for k in ('CapAdd','Binds','Devices','DeviceRequests','ExtraHosts','PortBindings','PublishAllPorts','VolumesFrom','Links','GroupAdd','Sysctls'))
@@ -123,22 +153,56 @@ jobs:
           assert len(binds) == 1 and (binds[0]['Source'],binds[0]['Destination'],binds[0]['RW'],binds[0]['Propagation']) == (stage,'/fixture',False,'rprivate')
           assert all(m['Type']=='bind' or (m['Type']=='tmpfs' and m['Destination']=='/tmp') for m in r['Mounts'])
           assert set(r['NetworkSettings']['Networks'] or {}) <= {'none'}
-          print('Pre-start OCI inspection: exact image, non-root, default seccomp, private IPC, loopback-only network, read-only root and one read-only fixture mount.')
+          print('Pre-start OCI inspection: verified AppArmor request, exact image, non-root, builtin seccomp, private IPC, network none, and read-only root and fixture.')
+          PY
+          server_version=$(docker version --format '{{.Server.Version}}' || printf '%s' unknown)
+          server_commit=$(docker version --format '{{.Server.GitCommit}}' || printf '%s' unknown)
+          kernel=$(uname -r || printf '%s' unknown)
+          python3 -I - "${ImageOS:-unknown}" "${ImageVersion:-unknown}" "$server_version" "$server_commit" "$kernel" <<'PY'
+          import json, re, sys
+          keys = ('runnerImageOS','runnerImageVersion','dockerServerVersion','dockerServerGitCommit','kernelRelease')
+          metadata = {k: v if re.fullmatch(r'[0-9A-Za-z._+:-]{1,100}', v) else 'unknown' for k,v in zip(keys,sys.argv[1:])}
+          metadata.update(kind='oci-host', appArmorSupported=True, builtinSeccomp=True, requestedAppArmor='docker-default')
+          print(json.dumps(metadata, separators=(',',':')))
           PY
           rc=0
           timeout --kill-after=5s 240s docker start --attach "$cid" > "$work/replay.jsonl" 2>&1 || rc=$?
           [[ "$(docker inspect --format '{{.State.Status}}' "$cid")" == exited ]]
           [[ "$(docker inspect --format '{{.State.ExitCode}}' "$cid")" == "$rc" ]]
-          python3 - "$work/replay.jsonl" "$rc" "$REVIEW_SHA" "$repo_tree" "$GITHUB_RUN_ID" "$image_manifest" "$image_config" "$PIN_REPLAY" <<'PY'
+          python3 -I - "$work/replay.jsonl" "$rc" "$REVIEW_SHA" "$repo_tree" "$GITHUB_RUN_ID" "$image_manifest" "$image_config" "$PIN_REPLAY" "$pin_bootstrap" <<'PY'
           import json, sys
           from pathlib import Path
-          path, rc, sha, tree, run, manifest, config, replay = sys.argv[1:]
+          if not __debug__: raise SystemExit('OCI receipt assertions are disabled')
+          path, rc, sha, tree, run, manifest, config, replay, bootstrap = sys.argv[1:]
           f = Path(path)
           assert f.stat().st_size <= 4*1024*1024, 'Unexpected replay output size'
+          def unique(pairs):
+              result = {}
+              for k, v in pairs:
+                  if k in result: raise ValueError('Duplicate receipt key')
+                  result[k] = v
+              return result
           try:
-              rows = [json.loads(row) for row in f.read_text().splitlines()]
+              lines = f.read_text().splitlines()
+              assert lines and len(lines[0].encode('utf-8')) <= 1024, 'Missing or oversized AppArmor prelude'
+              records = [json.loads(line, object_pairs_hook=unique) for line in lines]
           except (ValueError, UnicodeDecodeError):
               raise SystemExit('OCI start or output failed; no usable browser receipt')
+          assert all(isinstance(row, dict) for row in records), 'Unexpected OCI receipt type'
+          prelude, *rows = records
+          if prelude.get('kind') == 'apparmor-failure':
+              reasons = {'invalid-bootstrap-argument','kernel-profile-unreadable','kernel-profile-not-enforcing'}
+              assert int(rc) == 1 and not rows and set(prelude) == {'kind','reason'} and prelude['reason'] in reasons, 'Invalid bootstrap failure receipt'
+              print(json.dumps(prelude, separators=(',',':')))
+              raise SystemExit('Kernel AppArmor preflight failed; fixture and Chrome not loaded')
+          pid = prelude.get('pid')
+          assert type(pid) is int and pid > 0, 'Invalid AppArmor witness PID'
+          assert type(prelude.get('attempt')) is int and prelude == {
+              'kind':'apparmor','repoID':'1499324423','attempt':1,'run':run,'reviewed':sha,'tree':tree,
+              'image':{'platform':'linux/amd64','manifest':manifest,'config':config},
+              'profile':'docker-default (enforce)','pid':pid,'bootstrap':bootstrap,
+          }, 'Invalid effective AppArmor prelude'
+          assert not any(row.get('kind') in ('apparmor','apparmor-failure') for row in rows), 'Duplicate AppArmor prelude'
           if int(rc):
               for row in rows:
                   assert isinstance(row, dict)
@@ -156,6 +220,7 @@ jobs:
           assert iso['rendererNamespaceDepth'] > iso['outerNamespaceDepth']
           assert set(iso['proc']) == {'outer','renderer'}
           outer, renderer = iso['proc']['outer'], iso['proc']['renderer']
+          assert type(outer.get('pid')) is int and outer['pid'] == pid, 'AppArmor witness and replay process mismatch'
           for proc in (outer, renderer):
               assert set(proc) == {'pid','pidChain','seccompMode','seccompFilters','capEff','noNewPrivs'}
               assert type(proc['pid']) is int and proc['pid'] > 0
@@ -183,6 +248,7 @@ jobs:
               assert row['kind'] == 'case' and row['verdict'] == 'PASS'
               assert required[row['id']] <= {n['label'] for n in row['notes']}
           assert tail == {'kind':'totals','expected':12,'pass':12,'fail':0,'unexpected':[]}
+          print(json.dumps(prelude, separators=(',',':')))
           for row in rows:
               print(json.dumps(row, ensure_ascii=False, separators=(',',':')))
           PY
